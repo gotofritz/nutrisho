@@ -2,6 +2,12 @@
 
 ## Read First
 
+@.agents/rules/common.md
+@.agents/rules/tdd.md
+@.agents/rules/openspec.md
+@.agents/rules/python.md
+@.agents/rules/typescript.md
+
 - `README.md` — project overview
 - The Architecture section below; the `server/docs/features/` note for the
   area you are changing
@@ -439,4 +445,3 @@ source server/.venv/bin/activate
 - Pre-commit enabled
 - CI via GitHub Actions
 - All checks must pass before merge Project Info
-
