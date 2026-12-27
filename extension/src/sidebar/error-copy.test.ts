@@ -39,6 +39,7 @@ describe("listsProblem", () => {
   );
 
   // Plan 012, M11: an expired key needs a new one, not a check.
+  // @openspec clipper-saving#key-expired
   it("tells someone whose key expired to make a new one", () => {
     const problem = listsProblem({ kind: "key-expired", message: "x" });
 
@@ -46,6 +47,7 @@ describe("listsProblem", () => {
     expect(problem.action).toContain("API keys page");
   });
 
+  // @openspec clipper-saving#too-many-requests
   it("says how long to wait, when the server said", () => {
     expect(
       listsProblem({ kind: "rate-limited", message: "x", retryAfter: 42 })
@@ -60,6 +62,7 @@ describe("listsProblem", () => {
     );
   });
 
+  // @openspec clipper-saving#not-a-nutrisho
   it("says when what answered is not a Nutrisho", () => {
     const problem = listsProblem({
       kind: "not-nutrisho",

@@ -1,5 +1,8 @@
 # Data, storage and operations
 
+What the commands, the health check and the logs do is in `openspec/specs/operations/`, and
+the trash in `openspec/specs/recipe-trash/`. This is how the data is kept.
+
 ## Key Models
 
 - `Recipe` — core entity, keyed by a version 7 UUID (#156) so a client such as the clipper can name a recipe before it saves; steps, groups and rows keep integer ids. Owns name, description, cuisine, owner, servings (author's intended serving count; mandatory, NOT NULL, defaults to 1, constrained to `>= 1`); `plain_name` / `plain_description` are the tag-free name and description `save()` keeps current, for search and the per-owner name rule; `source_instance` (labelled Source) is free text, a book and page or a web address, and the recipe page links it only when it is a whole http(s) URL (`web_url` filter)
@@ -34,44 +37,19 @@ dump for restoring with `sqlite3`). SQLite only, like the rest of the app. The
 dump is read inside one read transaction, so it is a consistent snapshot even
 while the app writes (WAL lets those writes carry on).
 
-`create_api_token <username> [--name ...] [--days N]` makes an API token and
-prints its key once (#78); `--days` makes it expire (#149).
-
-`delete_recipe --id <uuid>` removes recipes by primary key, as shown in the
-recipe's address, trashed or not, for good.
-
-`normalise_units` lists the legacy free-text units and what each becomes;
-`--apply` moves them onto the unit vocabulary (see `units.md`).
-
-`add_ingredient_synonyms` lists the aliases the curated synonym list
-(`services/ingredient_synonyms.py`, #203) would add; `--apply` adds them,
-journalled as the first superuser (see `ingredient-cleanup-tool.md`).
-
-`seed_demo` (`make seed`, #71) is development-only sample data: four recipes
-for one user (`demo`, created as staff with a random password, unless
-`--username` names an existing account) that cover duplicates of every class,
-plurals, groups, substitutes, step titles, markup, tags and cuisines. It
-refuses to run under `nutrisho.settings.prod`, adds only missing recipes on a
-re-run, and `--reset` rebuilds them. The recipe list lives in the command
-itself; when a feature adds a case worth reviewing, add it there.
+`seed_demo`'s recipe list lives in the command itself; when a feature adds a case worth
+reviewing, add it there.
 
 ## The recipe trash (#75)
 
-Delete on the recipe page sets `Recipe.deleted_at` and leaves the row and its
-steps, groups, ingredient rows and tags alone (`services/recipe_trash.py`).
-`Recipe.objects.live()` and `.trashed()` split the two; every page, the search,
-its cuisine and tag filters, prev/next and the tools' recipe columns read
-`live()`, and `owned_recipe` 404s on a trashed recipe, so it cannot be opened or
-edited. The name rule (`recipes_recipe_unique_plain_name_per_owner`) is a
-partial constraint over live recipes, so a new recipe may take a trashed one's
-name; restoring it then adds " Restored" (" Restored 2", …).
+Delete sets `Recipe.deleted_at` and leaves the row and its steps, groups, ingredient rows and
+tags alone (`services/recipe_trash.py`). `Recipe.objects.live()` and `.trashed()` split the
+two; every page reads `live()`, and `owned_recipe` 404s on a trashed recipe. The name rule
+(`recipes_recipe_unique_plain_name_per_owner`) is a partial constraint over live recipes.
 
 The delete view adds a message whose `extra_tags` hold the restore URL;
-`partials/_page_regions.html` renders messages as toasts at the bottom of the
-window, and one with a URL gets an Undo form posting there. `/recipes/trash/`
-lists the owner's trashed recipes, newest first, each with Restore and Delete
-for good (`purge`, behind `hx-confirm`). Restore opens the recipe. Nothing
-empties the trash on a timer yet.
+`partials/_page_regions.html` renders messages as toasts, and one with a URL gets an Undo form
+posting there.
 
 Bulk writes by cuisine or ingredient (the cuisine and ingredient tools) cover
 trashed recipes too, since their rows still hold the references; that is what

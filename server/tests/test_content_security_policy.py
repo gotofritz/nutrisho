@@ -40,6 +40,7 @@ def staff_client(db) -> Client:
 # --- the header --------------------------------------------------------------
 
 
+# @openspec site-pages#policy
 @pytest.mark.django_db
 @pytest.mark.parametrize("anonymous", [True, False], ids=["login-page", "recipe-list"])
 def test_pages_enforce_a_same_origin_policy(auth_client, anonymous):
@@ -58,6 +59,7 @@ def test_pages_enforce_a_same_origin_policy(auth_client, anonymous):
     assert policy["frame-ancestors"] == ["'none'"]
 
 
+# @openspec site-pages#policy
 @pytest.mark.django_db
 def test_policy_allows_no_inline_code_or_eval(auth_client):
     """The point of the policy: injected markup cannot run script or style."""
@@ -67,6 +69,7 @@ def test_policy_allows_no_inline_code_or_eval(auth_client):
     assert "unsafe-hashes" not in header
 
 
+# @openspec site-pages#policy
 @pytest.mark.django_db
 def test_policy_is_enforced_not_report_only(auth_client):
     """A violation is blocked, not just logged."""
@@ -145,6 +148,7 @@ def _rel(path: Path) -> str:
     return str(path.relative_to(TEMPLATES))
 
 
+# @openspec site-pages#templates
 @pytest.mark.parametrize("path", TEMPLATE_FILES, ids=_rel)
 def test_template_has_no_inline_script(path):
     """Every ``<script>`` loads a file; a script body would be blocked."""
@@ -152,6 +156,7 @@ def test_template_has_no_inline_script(path):
         assert "src=" in tag, f"inline <script> in {_rel(path)}"
 
 
+# @openspec site-pages#templates
 @pytest.mark.parametrize("path", TEMPLATE_FILES, ids=_rel)
 def test_template_has_no_inline_event_handler(path):
     """``onclick=`` and friends are inline script; use a delegated listener."""
@@ -169,6 +174,7 @@ def test_template_has_no_htmx_eval(path):
     assert not re.search(r"hx-vals=['\"]\s*(js|javascript):", html), f"js: hx-vals in {_rel(path)}"
 
 
+# @openspec site-pages#templates
 @pytest.mark.parametrize("path", TEMPLATE_FILES, ids=_rel)
 def test_template_has_no_inline_style(path):
     """``style=`` and ``<style>`` are inline CSS; use a class."""

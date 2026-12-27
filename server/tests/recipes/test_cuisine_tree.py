@@ -72,6 +72,7 @@ def test_every_alias_points_at_a_seeded_path():
 # --- Model ---------------------------------------------------------------------
 
 
+# @openspec cuisines#same-name
 @pytest.mark.django_db
 def test_siblings_cannot_share_a_name_ignoring_case():
     """No two `sicily` under `med.italy`."""
@@ -87,12 +88,14 @@ def test_areas_cannot_share_a_name_ignoring_case():
         Cuisine.objects.create(cuisine="MED")
 
 
+# @openspec cuisines#same-name
 @pytest.mark.django_db
 def test_the_same_name_may_sit_under_different_parents():
     """`north` is a region of thailand and of vietnam."""
     assert find_cuisine("asia.thailand.north") != find_cuisine("asia.vietnam.north")
 
 
+# @openspec cuisines#too-deep
 @pytest.mark.django_db
 def test_a_fourth_level_is_rejected():
     """Validation stops `med.italy.sicily.palermo`."""
@@ -101,6 +104,7 @@ def test_a_fourth_level_is_rejected():
         palermo.full_clean()
 
 
+# @openspec cuisines#too-deep
 @pytest.mark.django_db
 def test_moving_a_region_with_subregions_under_another_region_is_rejected():
     """Its subregions would end up four deep."""
@@ -110,6 +114,7 @@ def test_moving_a_region_with_subregions_under_another_region_is_rejected():
         italy.full_clean()
 
 
+# @openspec cuisines#loops-and-dots
 @pytest.mark.django_db
 def test_a_node_cannot_sit_inside_itself():
     """Loops are rejected."""
@@ -119,6 +124,7 @@ def test_a_node_cannot_sit_inside_itself():
         med.full_clean()
 
 
+# @openspec cuisines#loops-and-dots
 @pytest.mark.django_db
 def test_a_name_cannot_contain_the_path_separator():
     """A dot would make the path ambiguous."""
@@ -135,12 +141,14 @@ def test_a_valid_new_node_passes_validation():
 # --- Lookup --------------------------------------------------------------------
 
 
+# @openspec cuisines#by-path-or-name
 @pytest.mark.django_db
 def test_find_cuisine_by_path_ignores_case_and_spaces():
     """`MED . Italy` is `med.italy`."""
     assert find_cuisine(" MED . Italy ") == find_cuisine("med.italy")
 
 
+# @openspec cuisines#by-path-or-name
 @pytest.mark.django_db
 def test_find_cuisine_accepts_an_unambiguous_bare_name():
     """`sicily` alone is enough; `north` is not."""
@@ -182,6 +190,7 @@ def test_picking_a_path_sets_the_cuisine(auth_client, user):
     assert Recipe.objects.get().cuisine == find_cuisine("med.italy.sicily")
 
 
+# @openspec cuisines#cannot-be-placed
 @pytest.mark.django_db
 def test_a_cuisine_that_cannot_be_placed_is_a_form_error_and_creates_nothing(auth_client, user):
     """An unknown cuisine becomes the user's own (#171), but a fourth level is refused."""

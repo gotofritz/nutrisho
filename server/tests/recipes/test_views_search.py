@@ -36,6 +36,7 @@ def test_the_list_shows_only_matching_recipes(auth_client, three):
     assert "2 recipes match" in response.content.decode()
 
 
+# @openspec recipe-search#nothing-found
 @pytest.mark.django_db
 def test_no_match_says_so(auth_client, three):
     """An empty result is explained, not shown as an empty collection."""
@@ -98,6 +99,7 @@ def test_the_filters_apply(auth_client, three):
     assert _listed(auth_client.get("/recipes/", {"q": "aubergine", "in": "name"})) == []
 
 
+# @openspec recipe-search#bad-address
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "params",
@@ -118,6 +120,7 @@ def test_results_link_to_the_recipe_with_the_search(auth_client, three):
     assert f'href="/recipes/{pasta.pk}/?q=aubergine"' in content
 
 
+# @openspec recipe-search#what-matched
 @pytest.mark.django_db
 def test_results_name_the_ingredients_that_matched(auth_client, three):
     """`with aubergine` under a result whose title does not say so."""
@@ -125,6 +128,7 @@ def test_results_name_the_ingredients_that_matched(auth_client, three):
     assert "with aubergine" in content
 
 
+# @openspec recipe-search#many-recipes
 @pytest.mark.django_db
 def test_the_list_is_paginated(auth_client, user, make_recipe):
     """PAGE_SIZE recipes a page, with links that keep the search."""
@@ -162,6 +166,7 @@ def test_the_list_query_count_does_not_grow_with_the_page(
 # --- The site-wide box ------------------------------------------------------------------
 
 
+# @openspec recipe-search#on-every-page
 @pytest.mark.django_db
 @pytest.mark.parametrize("page", ["recipe", "metadata", "new", "ingredients", "cuisines"])
 def test_every_page_has_the_search_box(auth_client, user, make_recipe, page):
@@ -193,6 +198,7 @@ def test_the_login_page_has_no_search_box(client, db):
     assert 'id="site-search-q"' not in client.get("/accounts/login/").content.decode()
 
 
+# @openspec recipe-search#on-every-page
 @pytest.mark.django_db
 def test_the_box_on_a_recipe_shows_the_search_it_came_from(auth_client, three):
     """Arriving from a search, the box still holds the query."""
@@ -203,6 +209,7 @@ def test_the_box_on_a_recipe_shows_the_search_it_came_from(auth_client, three):
 # --- Prev/next -------------------------------------------------------------------------
 
 
+# @openspec recipe-page#within-a-search
 @pytest.mark.django_db
 def test_prev_next_walks_the_list_order(auth_client, three):
     """Newest first, as listed: next goes down the list, prev up, wrapping."""
@@ -213,6 +220,7 @@ def test_prev_next_walks_the_list_order(auth_client, three):
     assert nav["next_id"] == pasta.pk
 
 
+# @openspec recipe-page#within-a-search
 @pytest.mark.django_db
 def test_prev_next_stays_within_the_search(auth_client, three):
     """From a search, prev/next skip what did not match and keep the query."""
@@ -225,6 +233,7 @@ def test_prev_next_stays_within_the_search(auth_client, three):
     assert 'href="/recipes/?q=aubergine"' in content
 
 
+# @openspec recipe-page#back-to-the-list
 @pytest.mark.django_db
 def test_the_list_link_returns_to_the_recipes_page(auth_client, user, make_recipe):
     """Back to the list lands on the page the recipe is on."""
@@ -234,6 +243,7 @@ def test_the_list_link_returns_to_the_recipes_page(auth_client, user, make_recip
     assert nav["list_url"] == "/recipes/?q=soup&page=2"
 
 
+# @openspec recipe-page#not-in-the-search
 @pytest.mark.django_db
 def test_a_recipe_outside_the_search_walks_the_whole_list(auth_client, three):
     """A search the recipe does not match (edited since, or typed by hand) is dropped."""
@@ -264,6 +274,7 @@ def test_recipe_name_with_markup_is_found_by_its_text(auth_client, user):
     assert _listed(auth_client.get("/recipes/", {"q": "u"})) == []
 
 
+# @openspec recipe-editing#only-markup-differs
 @pytest.mark.django_db
 def test_a_name_differing_only_by_markup_is_a_form_error(auth_client, user):
     """The editor refuses `<u>Foo</u>` next to `Foo`, as it refuses a second `Foo`."""

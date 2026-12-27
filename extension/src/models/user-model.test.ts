@@ -55,6 +55,7 @@ describe("createUserModel", () => {
     expect(fetch.mock.calls[0]?.[0]).toBe(url);
   });
 
+  // @openspec clipper-models#none
   it("asks nothing while the built-in scan is chosen", async () => {
     const fetch = anyServer();
 

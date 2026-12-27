@@ -8,6 +8,7 @@ from playwright.sync_api import Page, expect
 pytestmark = pytest.mark.e2e
 
 
+# @openspec accounts#page-asked-for-while-signed-out
 def test_logging_in_returns_to_the_page_asked_for(page: Page, user, make_recipe):
     """A signed-out visit goes to the login page, and logging in comes back."""
     make_recipe(owner=user, name="Lentil soup")
@@ -23,6 +24,7 @@ def test_logging_in_returns_to_the_page_asked_for(page: Page, user, make_recipe)
     expect(page.get_by_role("link", name="Lentil soup", exact=True)).to_be_visible()
 
 
+# @openspec accounts#wrong-password
 def test_a_wrong_password_is_refused(page: Page, user):
     """A bad password keeps the user on the login page with an error."""
     page.goto("/accounts/login/")
@@ -35,6 +37,7 @@ def test_a_wrong_password_is_refused(page: Page, user):
     expect(page).to_have_url(re.compile(r"/accounts/login/$"))
 
 
+# @openspec accounts#log-out
 def test_logging_out_lands_on_the_login_page(signed_in: Page):
     """Log out ends the session: the recipe list then asks to log in again."""
     signed_in.goto("/recipes/")

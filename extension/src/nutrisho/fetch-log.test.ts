@@ -20,6 +20,7 @@ function logging(fetch: FetchLike) {
 // Plan 012, M12 (#179): Advanced Mode's log is what went to the server and
 // what came back, and nothing else.
 describe("loggedFetch", () => {
+  // @openspec clipper-settings#shown
   it("logs the request and the reply, with its size and how long it took", async () => {
     const { logged, lines, entries } = logging(
       async () =>
@@ -85,6 +86,7 @@ describe("loggedFetch", () => {
   });
 
   // D11: the key is never shown again, here neither.
+  // @openspec clipper-settings#log
   it("never logs the headers, so never the key", async () => {
     const { logged, lines } = logging(async () => new Response(""));
 

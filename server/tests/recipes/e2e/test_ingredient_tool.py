@@ -8,6 +8,7 @@ from recipes.models import Ingredient, IngredientInRecipe
 pytestmark = pytest.mark.e2e
 
 
+# @openspec ingredient-tool#merged
 def test_merging_two_ingredients_repoints_their_recipes(
     signed_in: Page, user, make_recipe, add_ingredient, make_ingredient
 ):
@@ -37,6 +38,7 @@ def test_merging_two_ingredients_repoints_their_recipes(
     assert IngredientInRecipe.objects.get().ingredient == courgette
 
 
+# @openspec ingredient-tool#taken-back
 def test_undo_takes_a_merge_back(
     signed_in: Page, user, make_recipe, add_ingredient, make_ingredient
 ):

@@ -89,6 +89,7 @@ def test_field_edit_unknown_field_returns_404(auth_client, recipe):
     assert response.status_code == 404
 
 
+# @openspec recipe-editing#saved
 @pytest.mark.django_db
 def test_field_save_post_valid_saves_and_returns_display(auth_client, recipe):
     """Field save post valid saves and returns display."""
@@ -116,6 +117,7 @@ def test_field_save_accepts_a_description_longer_than_512(auth_client, recipe):
     assert recipe.short_description == long_text
 
 
+# @openspec recipe-editing#not-valid
 @pytest.mark.django_db
 def test_field_save_post_invalid_returns_form_with_errors(auth_client, recipe):
     """Field save post invalid returns form with errors."""
@@ -156,6 +158,7 @@ def test_field_save_get_not_allowed(auth_client, recipe):
     assert response.status_code == 405
 
 
+# @openspec recipe-editing#name-taken
 @pytest.mark.django_db
 def test_field_save_integrity_error_returns_edit_form_with_error(auth_client, recipe):
     """Concurrent rename race: IntegrityError from form.save() must return edit partial with error."""
@@ -200,6 +203,7 @@ def test_field_save_recipe_deleted_concurrently_returns_404(auth_client, recipe)
     assert not Recipe.objects.filter(pk=recipe.pk).exists()
 
 
+# @openspec recipe-editing#two-people-two-fields
 @pytest.mark.django_db
 def test_field_save_preserves_concurrent_other_field_change(auth_client, recipe):
     """recipe_field_save(servings) must not overwrite a concurrently edited short_description."""

@@ -63,6 +63,7 @@ def test_recipe_page_has_the_bulk_panel(auth_client, recipe, steps):
 # --- bulk delete ---
 
 
+# @openspec steps#bulk-delete
 @pytest.mark.django_db
 def test_bulk_delete_removes_the_selection_and_compacts(auth_client, recipe, steps):
     """Non-contiguous deletes leave a gapless sequence."""
@@ -87,6 +88,7 @@ def test_bulk_delete_returns_the_steps_block(auth_client, recipe, steps):
     assert "Boil water." not in content
 
 
+# @openspec steps#nothing-selected
 @pytest.mark.django_db
 def test_bulk_delete_with_nothing_selected_is_422(auth_client, recipe, steps):
     """An empty selection deletes nothing and says why."""
@@ -104,6 +106,7 @@ def test_bulk_delete_with_invalid_ids_is_422(auth_client, recipe, steps):
     assert len(_texts(recipe)) == len(steps)
 
 
+# @openspec steps#nothing-selected
 @pytest.mark.django_db
 def test_bulk_delete_ignores_other_recipes_steps(auth_client, user, make_recipe, add_step, recipe):
     """A step id from another recipe is not deleted."""
@@ -137,6 +140,7 @@ def test_bulk_delete_requires_post(auth_client, recipe):
 # --- merge ---
 
 
+# @openspec steps#merged
 @pytest.mark.django_db
 def test_merge_appends_texts_into_the_highest_step(auth_client, recipe, steps):
     """Non-contiguous steps merge into the one highest up the page."""
@@ -153,6 +157,7 @@ def test_merge_appends_texts_into_the_highest_step(auth_client, recipe, steps):
     assert not Step.objects.filter(pk=steps[3].pk).exists()
 
 
+# @openspec steps#merged
 @pytest.mark.django_db
 def test_merge_keeps_the_highest_steps_title(auth_client, recipe, steps):
     """The higher step wins: its title stays, the others' go."""
@@ -214,6 +219,7 @@ def test_merge_allows_text_longer_than_512(auth_client, recipe, add_step):
     assert _texts(recipe) == ["a" * 500 + " " + "b" * 20]
 
 
+# @openspec steps#too-long
 @pytest.mark.django_db
 def test_merge_refuses_text_longer_than_a_step_holds(auth_client, recipe, add_step):
     """Merging must not truncate: an over-long result writes nothing."""
@@ -246,6 +252,7 @@ def test_step_add_has_no_split_button(auth_client, recipe):
     assert "/split/" not in content
 
 
+# @openspec steps#split
 @pytest.mark.django_db
 def test_split_inserts_the_tail_right_after(auth_client, recipe, steps):
     """The text after the cursor becomes a new step directly below."""
@@ -262,6 +269,7 @@ def test_split_inserts_the_tail_right_after(auth_client, recipe, steps):
     assert tail.step_title == ""
 
 
+# @openspec steps#split
 @pytest.mark.django_db
 def test_split_saves_the_edited_text_and_title(auth_client, recipe, steps):
     """Split works on what is in the form, not what was saved."""
@@ -297,6 +305,7 @@ def test_split_normalises_crlf_before_using_the_cursor(auth_client, recipe, step
     assert _texts(recipe)[1] == "Line three"
 
 
+# @openspec steps#one-half-blank
 @pytest.mark.parametrize("split_at", ["0", "2", "10", "11", "", "x"])
 @pytest.mark.django_db
 def test_split_refuses_a_senseless_cursor(auth_client, recipe, steps, split_at):

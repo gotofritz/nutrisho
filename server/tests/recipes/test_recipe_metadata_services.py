@@ -64,6 +64,7 @@ def test_create_recipe_with_a_taken_name_is_refused(user, recipe):
 # --- save_metadata ---
 
 
+# @openspec recipe-editing#details-form
 @pytest.mark.django_db
 def test_save_metadata_writes_the_fields_cuisine_and_tags(recipe):
     """Every metadata field, the cuisine and the tags are written."""

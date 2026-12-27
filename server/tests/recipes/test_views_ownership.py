@@ -65,6 +65,7 @@ def iir(group):
 # --- Recipe detail ---
 
 
+# @openspec accounts#someone-else-s-recipe
 @pytest.mark.django_db
 def test_other_user_cannot_view_recipe(other_client, recipe):
     """Other user cannot view recipe."""

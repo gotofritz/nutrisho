@@ -51,6 +51,7 @@ def test_scale_quantity_multiplies_before_dividing():
     assert scale_quantity(Decimal("2.00"), Fraction(6, 4)) == Decimal("3")
 
 
+# @openspec scaling#thirds
 def test_scale_quantity_round_trips_without_drift():
     """Scaling is computed from the stored value, so dividing by 3 then multiplying by 3 is still 1."""
     down = Fraction(1, 3)
@@ -58,6 +59,7 @@ def test_scale_quantity_round_trips_without_drift():
     assert scale_quantity(Decimal("1"), down * up) == Decimal("1")
 
 
+# @openspec scaling#very-small
 @pytest.mark.parametrize(
     ("value", "expected"),
     [

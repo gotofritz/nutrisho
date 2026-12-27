@@ -34,6 +34,7 @@ def _minimal(**recipe: object) -> dict:
 # --- the round trip ------------------------------------------------------
 
 
+# @openspec import-export#another-user
 @pytest.mark.django_db
 def test_round_trip_to_another_user_loses_nothing(user, other_user, rich_recipe):
     """Another user's import exports exactly the document it came from.
@@ -51,6 +52,7 @@ def test_round_trip_to_another_user_loses_nothing(user, other_user, rich_recipe)
     assert Tag.objects.filter(tag="favourite", owner=other_user).exists()
 
 
+# @openspec import-export#after-deleting-everything
 @pytest.mark.django_db
 def test_round_trip_after_deleting_everything(user, rich_recipe):
     """A user who exports, deletes every recipe and imports gets them all back."""
@@ -61,6 +63,7 @@ def test_round_trip_after_deleting_everything(user, rich_recipe):
     assert _without_timestamp(export_recipes(owner=user)) == _without_timestamp(document)
 
 
+# @openspec import-export#name-taken
 @pytest.mark.django_db
 def test_import_keeps_existing_recipes_and_renames_the_newcomer(user, rich_recipe):
     """Importing a name the user already has adds " Imported"; a trashed recipe keeps its name."""
@@ -80,6 +83,7 @@ def test_import_keeps_existing_recipes_and_renames_the_newcomer(user, rich_recip
     assert Recipe.objects.live().filter(owner=user).count() == 3
 
 
+# @openspec import-export#known-names
 @pytest.mark.django_db
 def test_import_finds_existing_ingredients_and_leaves_them_alone(user, other_user):
     """An ingredient the user can see is used as it is; the document's display data is not applied."""
@@ -93,6 +97,7 @@ def test_import_finds_existing_ingredients_and_leaves_them_alone(user, other_use
     assert onion.plural_name == ""
 
 
+# @openspec import-export#cuisine-that-cannot-be-placed
 @pytest.mark.django_db
 def test_import_leaves_out_a_cuisine_it_cannot_place(user):
     """A cuisine too deep to place is left out, and the import says so; one it lacks is made (#171)."""
@@ -164,6 +169,7 @@ def test_import_draft_directly(user):
 # --- reading a Nutrisho document ------------------------------------------
 
 
+# @openspec import-export#not-a-document
 @pytest.mark.parametrize(
     ("document", "message"),
     [
@@ -256,6 +262,7 @@ def test_parse_document_reads_quantities_and_times():
 # --- reading schema.org JSON-LD ------------------------------------------
 
 
+# @openspec import-export#read
 @pytest.mark.django_db
 def test_parse_document_reads_json_ld():
     """A scraped Recipe becomes one recipe with one unnamed group, units resolved."""
@@ -294,6 +301,7 @@ def test_parse_document_reads_json_ld():
     ]
 
 
+# @openspec import-export#something-missing
 @pytest.mark.django_db
 def test_parse_document_json_ld_fallbacks():
     """No name, yield or ingredients: an untitled recipe for one, with no groups."""
@@ -384,6 +392,7 @@ _LIMITS = [
 ]
 
 
+# @openspec import-export#text-too-long
 @pytest.mark.parametrize(
     ("where", "key", "model", "column"), _LIMITS, ids=[f"{w}-{k}" for w, k, _, _ in _LIMITS]
 )
@@ -397,6 +406,7 @@ def test_parse_document_refuses_text_longer_than_its_column(where, key, model, c
     assert str(raised.value) == f"{path} must be at most {limit} characters."
 
 
+# @openspec import-export#too-long
 @pytest.mark.django_db
 def test_parse_document_cuts_json_ld_to_its_columns():
     """A scraped recipe is never refused for length: its text is cut to fit."""

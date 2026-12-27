@@ -73,15 +73,18 @@ class TestReadMode:
         assert re.search(r'class="ingredient-name">\s*leeks\s*<', sheet)
         assert re.search(r'class="group-name">\s*Main\s*<', sheet)
 
+    # @openspec recipe-page#reading
     @pytest.mark.parametrize("control", EDIT_CONTROLS)
     def test_has_no_editing_controls(self, auth_client: Client, recipe: Recipe, control: str):
         """No editor trigger, tick box, move button, add button or panel."""
         assert control not in _sheet(_page(auth_client, recipe.get_absolute_url()))
 
+    # @openspec recipe-page#reading
     def test_has_no_edit_buttons(self, auth_client: Client, recipe: Recipe):
         """Nothing on the sheet is a button, so nothing there reacts to a tap."""
         assert "<button" not in _sheet(_page(auth_client, recipe.get_absolute_url()))
 
+    # @openspec recipe-page#nothing-to-show
     def test_leaves_out_an_empty_blurb(self, auth_client: Client, recipe: Recipe):
         """A placeholder dash is something to click in edit mode, not to read."""
         assert "—" not in _sheet(_page(auth_client, recipe.get_absolute_url()))
@@ -132,6 +135,7 @@ class TestEditMode:
         """Every control read mode leaves out is back."""
         assert control in _sheet(_page(auth_client, _edit_url(recipe)))
 
+    # @openspec recipe-page#nothing-to-show
     def test_shows_a_dash_to_click_for_an_empty_blurb(self, auth_client: Client, recipe: Recipe):
         """An empty blurb still has something to click."""
         assert "—" in _sheet(_page(auth_client, _edit_url(recipe)))
@@ -166,6 +170,7 @@ class TestEditMode:
 class TestArrivingInEditMode:
     """A recipe just made, or just copied, is there to be filled in."""
 
+    # @openspec recipe-page#after-making-a-recipe
     def test_new_recipe_opens_in_edit_mode(self, auth_client: Client, user: User):
         """A new recipe is empty, so it opens ready for its steps."""
         response = auth_client.post(reverse("recipes:new"), {"recipe_name": "Fresh", "servings": 2})
@@ -173,6 +178,7 @@ class TestArrivingInEditMode:
 
         assert response.headers["Location"] == _edit_url(recipe)
 
+    # @openspec recipe-page#after-making-a-recipe
     def test_duplicate_opens_in_edit_mode(self, auth_client: Client, recipe: Recipe):
         """A copy is made to be changed."""
         response = auth_client.post(reverse("recipes:duplicate", args=[recipe.id]))
@@ -203,6 +209,7 @@ def test_app_js_presses_cancel_on_escape(app_js: str):
     assert "[data-escape]" in app_js
 
 
+# @openspec recipe-page#browser-font-size
 def test_type_is_set_in_rem():
     """The browser's font-size setting reaches every page, the sheet included."""
     css = STYLE_CSS.read_text()

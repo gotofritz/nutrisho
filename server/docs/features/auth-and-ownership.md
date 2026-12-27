@@ -1,5 +1,7 @@
 # Login and ownership (`nutrisho/middleware.py`, `recipes/views/_auth.py`)
 
+Who can do what is in `openspec/specs/accounts/`. This is how.
+
 Login is the default, not a decorator (#48). `HtmxLoginRequiredMiddleware`
 subclasses Django's `LoginRequiredMiddleware`, so every view needs a signed-in
 user unless it is marked `@login_not_required`: Django's login and
@@ -13,13 +15,9 @@ URL for a page (or a boosted GET), the Referer for a fragment or a POST. Django
 admin is behind the same middleware; its views carry a `login_url`, so an
 anonymous visit to `/admin/` still goes to `/admin/login/`.
 
-Log-out (#59) is a POST form to Django's `LogoutView` (it refuses GET) in the
-site header (`partials/_site_header.html`) on every signed-in page; it lands on
-the login page. `registration/login.html` extends `base.html`. The log-out and log-in
-forms both carry `hx-boost="false"`: logging in rotates the CSRF token, and a
-boosted swap would leave the old one in `<body hx-headers>`. The login page
-also clears htmx's `htmx-history-cache` in localStorage, so Back on a shared
-device cannot replay a recipe after log-out.
+The log-out and log-in forms carry `hx-boost="false"`: logging in rotates the CSRF token, and
+a boosted swap would leave the old one in `<body hx-headers>`. The login page clears htmx's
+`htmx-history-cache` in localStorage.
 
 A recipe-scoped view loads its recipe with `owned_recipe(request=..., recipe_id=...)`,
 which 404s on another user's recipe as on a missing one, then loads child rows

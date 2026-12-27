@@ -26,6 +26,7 @@ def test_login_preserves_next_in_form(db):
     assert "/recipes/99/" in content
 
 
+# @openspec accounts#page-asked-for-while-signed-out
 @pytest.mark.django_db
 def test_login_next_redirects_after_success(user, db):
     """Successful login with next= must redirect to the target, not LOGIN_REDIRECT_URL."""
@@ -109,6 +110,7 @@ def test_htmx_post_unauthenticated_next_is_omitted_or_referer(recipe):
     assert f"/recipes/{recipe.pk}/scale/copy/" not in hx_redirect
 
 
+# @openspec accounts#part-of-a-page-asked-for-while-signed-out
 @pytest.mark.django_db
 def test_htmx_get_panel_uses_referer_not_panel_url(recipe):
     """HTMX GET to fragment endpoint must use Referer as next=, not the panel URL."""

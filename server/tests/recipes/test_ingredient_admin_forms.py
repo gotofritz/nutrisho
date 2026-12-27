@@ -32,6 +32,7 @@ def test_rename_onto_an_existing_name_is_rejected(make_ingredient):
     assert "ingredient_name" in form.errors
 
 
+# @openspec ingredient-tool#name-taken
 @pytest.mark.django_db
 def test_rename_onto_an_existing_name_is_rejected_case_insensitively(make_ingredient):
     """Rename onto an existing name is rejected case insensitively."""

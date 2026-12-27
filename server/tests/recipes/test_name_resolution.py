@@ -13,6 +13,7 @@ from recipes.services.name_resolution import (
 )
 
 
+# @openspec vocabularies#another-case
 @pytest.mark.django_db
 def test_resolve_ingredient_reuses_row_ignoring_case(make_ingredient, user):
     """`Onion` resolves to the stored `onion` and keeps its spelling."""
@@ -23,6 +24,7 @@ def test_resolve_ingredient_reuses_row_ignoring_case(make_ingredient, user):
     assert onion.ingredient_name == "onion"
 
 
+# @openspec vocabularies#spaces-around
 @pytest.mark.django_db
 def test_resolve_ingredient_strips_whitespace(make_ingredient, user):
     """Surrounding whitespace is not part of the name."""
@@ -131,6 +133,7 @@ def test_migration_merge_breaks_ties_on_oldest_row(without_cuisine_ci_constraint
     assert set(Recipe.objects.values_list("cuisine_id", flat=True)) == {first.pk}
 
 
+# @openspec vocabularies#plural-typed
 @pytest.mark.django_db
 def test_resolve_ingredient_maps_a_rule_plural_to_its_singular(make_ingredient, user):
     """`2 onions` is the stored `onion`, not a new `onions` row (#66)."""
@@ -139,6 +142,7 @@ def test_resolve_ingredient_maps_a_rule_plural_to_its_singular(make_ingredient, 
     assert Ingredient.objects.count() == 1
 
 
+# @openspec vocabularies#plural-typed
 @pytest.mark.django_db
 def test_resolve_ingredient_maps_an_override_plural_to_its_singular(make_ingredient, user):
     """A `plural_name` override is matched too, ignoring case."""

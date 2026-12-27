@@ -43,6 +43,7 @@ def test_existing_style_rows_are_global(make_ingredient):
     assert make_ingredient("onion").owner is None
 
 
+# @openspec vocabularies#two-users
 @pytest.mark.django_db
 def test_two_users_may_each_have_a_private_row_with_the_same_name(private, user, other_user):
     """Private names only clash within one owner."""
@@ -67,6 +68,7 @@ def test_two_global_rows_cannot_differ_by_case_only(make_ingredient):
         make_ingredient("Onion")
 
 
+# @openspec vocabularies#user-deleted
 @pytest.mark.django_db
 def test_deleting_a_user_deletes_their_private_rows(private, other_user):
     """Private rows go with their owner (their recipes go too)."""
@@ -78,6 +80,7 @@ def test_deleting_a_user_deletes_their_private_rows(private, other_user):
 # --- Resolution --------------------------------------------------------------
 
 
+# @openspec vocabularies#known-name-typed
 @pytest.mark.django_db
 def test_resolve_prefers_the_global_row(make_ingredient, user):
     """A global name resolves to the global row, never a private copy."""
@@ -93,6 +96,7 @@ def test_resolve_finds_the_users_own_private_row(private, user):
     assert resolve_ingredient("YUZU", owner=user) == yuzu
 
 
+# @openspec vocabularies#another-user-s
 @pytest.mark.django_db
 def test_resolve_never_returns_another_users_private_row(private, user, other_user):
     """Another user's private row is invisible: the user gets their own."""
@@ -134,6 +138,7 @@ def group(make_recipe, user):
     return IngredientGroup.objects.create(recipe=recipe, group_name="", index_in_sequence=0)
 
 
+# @openspec vocabularies#unknown-name-typed
 @pytest.mark.django_db
 def test_editor_creates_an_unknown_ingredient_as_private(auth_client, group, user):
     """Adding an unknown ingredient in the editor makes it the owner's."""
@@ -153,6 +158,7 @@ def test_editor_links_a_known_global_ingredient(auth_client, group, make_ingredi
     assert Ingredient.objects.count() == 1
 
 
+# @openspec vocabularies#another-user-s
 @pytest.mark.django_db
 def test_editor_datalist_hides_other_users_private_names(auth_client, group, private, other_user):
     """The add form's suggestions skip another user's private rows."""
@@ -165,6 +171,7 @@ def test_editor_datalist_hides_other_users_private_names(auth_client, group, pri
 # --- Clean-up tool services ---------------------------------------------------
 
 
+# @openspec ingredient-tool#private-replacement
 @pytest.mark.django_db
 def test_a_private_replacement_cannot_reach_another_users_recipe(
     private, make_ingredient, make_recipe, add_ingredient, user, other_user
@@ -194,6 +201,7 @@ def test_a_private_replacement_may_serve_its_owners_recipes(
     assert IngredientInRecipe.objects.get().ingredient == a
 
 
+# @openspec ingredient-tool#promoted
 @pytest.mark.django_db
 def test_promote_makes_a_private_row_global(private, user):
     """Promoting clears the owner."""
@@ -203,6 +211,7 @@ def test_promote_makes_a_private_row_global(private, user):
     assert yuzu.owner is None
 
 
+# @openspec ingredient-tool#promoted
 @pytest.mark.django_db
 def test_promote_folds_other_users_same_named_rows_in(
     private, make_recipe, add_ingredient, user, other_user
@@ -217,6 +226,7 @@ def test_promote_folds_other_users_same_named_rows_in(
     assert IngredientInRecipe.objects.get().ingredient == mine
 
 
+# @openspec ingredient-tool#already-shared
 @pytest.mark.django_db
 def test_promote_onto_an_existing_global_merges_into_it(
     private, make_ingredient, make_recipe, add_ingredient, user
@@ -304,6 +314,7 @@ def staff_client(user):
     return client
 
 
+# @openspec ingredient-tool#private
 @pytest.mark.django_db
 def test_column_two_labels_private_rows_with_their_owner(staff_client, private, other_user):
     """Staff can tell a private row from a global one, and whose it is."""
@@ -312,6 +323,7 @@ def test_column_two_labels_private_rows_with_their_owner(staff_client, private, 
     assert "someone-else" in html
 
 
+# @openspec ingredient-tool#private
 @pytest.mark.django_db
 def test_private_filter_narrows_column_two(staff_client, make_ingredient, private, other_user):
     """`private=1` lists private rows only."""
@@ -351,6 +363,7 @@ def test_promote_needs_a_selection(staff_client):
     assert staff_client.post(MANAGE + "promote/").status_code == 422
 
 
+# @openspec ingredient-tool#private-replacement
 @pytest.mark.django_db
 def test_merging_onto_a_private_row_used_elsewhere_answers_422(
     staff_client, private, make_ingredient, make_recipe, add_ingredient, user, other_user

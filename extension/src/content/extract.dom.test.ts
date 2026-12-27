@@ -60,6 +60,7 @@ describe("extractCapture", () => {
 
   // Plan 012, M6: a recipe's ingredients are list items and its steps are
   // paragraphs, and each one has to arrive as a line of its own.
+  // @openspec clipper-capture#lists-and-paragraphs
   it("gives each list item a line of its own", () => {
     document.body.innerHTML = `
       <ul id="target"><li>2 aubergines</li><li>1 tbsp <b>olive</b> oil</li><li>basil</li></ul>`;
@@ -144,6 +145,7 @@ describe("extractCapture", () => {
     expect(extract().text).toBe("2 lemons\n1 lime");
   });
 
+  // @openspec clipper-capture#lists-and-paragraphs
   it("gives each paragraph a line of its own, and a <br> breaks one", () => {
     document.body.innerHTML = `
       <div id="target"><p>Heat the oven.</p><p>Slice the <i>aubergines</i>.<br />Salt them.</p></div>`;
@@ -154,6 +156,7 @@ describe("extractCapture", () => {
     );
   });
 
+  // @openspec clipper-capture#hidden-text
   it("leaves out what the page does not show", () => {
     document.body.innerHTML = `
       <div id="target"><p>Heat the oven.</p><script>track()</script><style>p{}</style></div>`;
@@ -162,6 +165,7 @@ describe("extractCapture", () => {
     expect(extract().text).toBe("Heat the oven.");
   });
 
+  // @openspec clipper-capture#too-much
   it("truncates a selection over the cap and flags the truncation", () => {
     const long = "z".repeat(SELECTION_CAP + 500);
     document.body.innerHTML = `<p id="target">${long}</p>`;
@@ -221,6 +225,7 @@ describe("extractCapture", () => {
   });
 
   // Plan 012, D15: only what the user selected is read off the page.
+  // @openspec clipper-capture#asked
   it("reads nothing but the selection, its page's title and its address", () => {
     document.body.innerHTML = `<p id="target">Heat the oven.</p><p>Not this.</p>`;
     selectContentsOf(document.querySelector("#target")!);

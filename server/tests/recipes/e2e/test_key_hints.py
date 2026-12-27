@@ -37,6 +37,7 @@ def _hint(page: Page):
     return page.locator("#key-hint")
 
 
+# @openspec recipe-editing#after-a-pause
 def test_hovering_a_button_shows_its_keys_only_after_a_pause(editing: Page):
     """A pointer resting on a button shows Enter and Space, but not at once."""
     editing.get_by_role("button", name="+ Add step").hover()
@@ -49,6 +50,7 @@ def test_hovering_a_button_shows_its_keys_only_after_a_pause(editing: Page):
     expect(_hint(editing)).to_contain_text("Space")
 
 
+# @openspec recipe-editing#put-away
 def test_moving_away_hides_the_hint(editing: Page):
     """The hint goes when the pointer leaves the control."""
     editing.get_by_role("button", name="+ Add step").hover()
@@ -71,6 +73,7 @@ def test_keyboard_focus_on_a_link_shows_enter(editing: Page):
     expect(_hint(editing)).not_to_contain_text("Space")
 
 
+# @openspec recipe-editing#put-away
 def test_a_key_press_hides_the_hint(editing: Page):
     """Any key, Escape included, puts the hint away."""
     editing.get_by_role("link", name="Done editing").focus()
@@ -92,6 +95,7 @@ def test_a_checkbox_names_space(editing: Page):
     expect(_hint(editing)).not_to_contain_text("Enter")
 
 
+# @openspec recipe-editing#in-an-editor
 def test_a_field_in_an_inline_editor_names_save_and_cancel(editing: Page):
     """In an editor's field, Enter saves and Escape cancels, named after the buttons."""
     editing.get_by_role("button", name="Toast the rice.", exact=True).press("Enter")
@@ -122,6 +126,7 @@ def test_a_titled_control_shows_its_title_in_the_hint_instead(editing: Page):
     expect(split).to_have_attribute("title", "Split this step in two where the cursor is")
 
 
+# @openspec recipe-editing#after-a-click
 def test_a_click_shows_no_hint(editing: Page):
     """Pressing a control is using it: no hint follows for the pointer resting there."""
     editing.get_by_role("checkbox", name="Select rice").click()

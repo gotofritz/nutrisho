@@ -44,6 +44,7 @@ def _font_preloads(html: str) -> list[str]:
     ]
 
 
+# @openspec site-pages#fonts
 @pytest.mark.django_db
 def test_page_loads_nothing_from_google_fonts(home_html):
     """No visitor request goes to Google's font CDN."""
@@ -51,6 +52,7 @@ def test_page_loads_nothing_from_google_fonts(home_html):
     assert "fonts.gstatic.com" not in home_html
 
 
+# @openspec site-pages#fonts
 @pytest.mark.django_db
 def test_page_links_no_third_party_stylesheet_or_script(home_html):
     """Every stylesheet and script is served by the app itself."""

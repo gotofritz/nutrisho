@@ -55,9 +55,13 @@ Easy to break, and not obvious from any one file (paths here are relative to `se
 
 Before merging a change to the architecture, boundaries or core patterns, update this section.
 
-### Feature notes
+### Specs and feature notes
 
-Read the note for the area you change, and update it when the behaviour changes:
+What the app does is in `openspec/specs/<area>/spec.md`: read only the areas you change. The
+clipper's are `clipper-*`; `clipper-api` is the server's side.
+
+How it is built, and what is easy to break in one area, is in a note. Read the one you change,
+keep behaviour out of it, and update it with the design:
 
 - `server/docs/features/auth-and-ownership.md`: login, owners, the route-access test
 - `server/docs/features/browser-code-and-csp.md`: `app.js`, data attributes, CSP, assets
@@ -73,6 +77,17 @@ Read the note for the area you change, and update it when the behaviour changes:
 - `server/docs/features/design.md`: palette, type, layouts, print
 - `server/docs/features/import-export.md`: the format, JSON-LD, the clipper's endpoints and tokens
 - `server/docs/features/data-and-operations.md`: models, ids, trash, backups, logging, SQLite
+
+## Scenarios and tests
+
+A test names the scenario it covers in a comment above it, `# @openspec steps#merged` in Python
+and `// @openspec clipper-saving#saved` in TypeScript.
+
+- The reference is `<area>#<scenario>`, in lower case, every run of other characters one hyphen.
+  Use `<area>#<requirement>#<scenario>` when two requirements of an area share a scenario name.
+- `make scenarios` (part of `make qa`, not of a part's own `qa`) fails on a scenario with no test,
+  and on a reference to no scenario. It needs `npm install -g @fission-ai/openspec@2.4.1`.
+- It does not check `openspec/changes/`: add the references in the PR that archives the change.
 
 ## Server
 
@@ -116,7 +131,7 @@ is the reference for patterns.
 
 ## Only here
 
-- `make qa` runs both parts and needs Node; `make -C server qa` does not.
+- `make qa` runs both parts and the scenario check, and needs Node; `make -C server qa` does not.
 - Scope commits and PR titles that touch only the extension `ext`, as in `feat(ext): ...`: the scope
   decides whose release and changelog they count for.
 - Never edit a version or a changelog by hand: `make -C server release` and

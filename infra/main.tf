@@ -16,6 +16,7 @@ module "nutrisho" {
     "qa",
     "ext-qa",
     "e2e",
+    "specs",
   ]
 
   labels = local.nutrisho_labels

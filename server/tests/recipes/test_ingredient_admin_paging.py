@@ -66,6 +66,7 @@ def more_button(html: str) -> str | None:
     return match.group(1) if match else None
 
 
+# @openspec ingredient-tool#long-list
 @pytest.mark.django_db
 def test_the_column_shows_the_first_page(auth_client, eight):
     """Only `PAGE_SIZE` rows render, but the count is of every match."""
@@ -85,6 +86,7 @@ def test_no_more_button_when_everything_fits(auth_client, make_ingredient):
     assert more_button(html) is None
 
 
+# @openspec ingredient-tool#long-list
 @pytest.mark.django_db
 def test_more_appends_the_next_page(auth_client, eight):
     """The next rows, a new button, and the header with the longer limit."""
@@ -149,6 +151,7 @@ def test_a_selected_row_past_the_page_still_shows(auth_client, eight):
     assert re.search(rf'value="{eight[6]}"\s+checked', html)
 
 
+# @openspec ingredient-tool#select-all
 @pytest.mark.django_db
 def test_select_all_reaches_only_the_rows_on_show(auth_client, eight):
     """Rows not yet loaded are never selected unseen."""

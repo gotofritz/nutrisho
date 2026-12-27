@@ -18,7 +18,7 @@ SCHEMA ?= docs/schema.sql
 include ../mk/common.mk
 include mk/python.mk
 
-.PHONY: backup bootstrap check-migrations dev e2e manage migrate release schema seed
+.PHONY: backup bootstrap check-migrations dev e2e manage migrate release scenarios schema seed
 
 qa: check-migrations
 
@@ -68,6 +68,11 @@ release: ## Start a server release branch: bump the version and CHANGELOG.md in 
 	git add pyproject.toml uv.lock CHANGELOG.md; \
 	git commit -m "chore(release): server-v$$next"; \
 	echo "Push chore-release-server-v$$next and open a PR; CI tags server-v$$next when it merges."
+
+# The specs cover both parts, and the check reads the tests of both. The openspec
+# command needs Node, so this is in the root's qa and not in this one.
+scenarios: ## Check that every scenario in openspec/specs has a test in either part, and every @openspec reference a scenario
+	uv run pytest --tb=short -m openspec tests/test_scenarios.py
 
 schema: migrate ## Apply migrations, then regenerate docs/schema.sql
 	uv run python manage.py backup_db --schema-only

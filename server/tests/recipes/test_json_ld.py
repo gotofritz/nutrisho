@@ -11,12 +11,14 @@ from recipes.utils.json_ld import (
 )
 
 
+# @openspec import-export#shapes
 def test_find_recipes_in_a_bare_object():
     """A page's one Recipe object."""
     recipe = {"@context": "https://schema.org", "@type": "Recipe", "name": "Soup"}
     assert find_recipes(recipe) == [recipe]
 
 
+# @openspec import-export#shapes
 def test_find_recipes_in_a_graph_and_a_list():
     """Yoast and friends put the Recipe in an @graph beside the page's other nodes."""
     soup = {"@type": "Recipe", "name": "Soup"}

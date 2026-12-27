@@ -42,6 +42,7 @@ def test_rule_table(singular: str, expected: str):
     assert pluralise(singular) == expected
 
 
+# @openspec plurals#two-words
 def test_only_the_last_word_is_pluralised():
     """Only the last word is pluralised."""
     assert pluralise("spring onion") == "spring onions"

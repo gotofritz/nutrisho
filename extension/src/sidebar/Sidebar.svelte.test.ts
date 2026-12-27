@@ -175,6 +175,7 @@ describe("the clipping", () => {
     expect(await nameField()).toHaveValue("Melanzane — Example");
   });
 
+  // @openspec clipper-capture#pages-that-cannot-be-read
   it("says what could not be read off the page", async () => {
     const partial: Clipping = {
       ...CLIPPING,
@@ -232,6 +233,7 @@ describe("the lists", () => {
     expect(openSettings).toHaveBeenCalledTimes(1);
   });
 
+  // @openspec clipper-drafts#lists-that-do-not-load
   it("tries again when asked, after a server that did not answer", async () => {
     const client = answering(
       err({ kind: "unreachable", message: "NetworkError" }),
@@ -298,6 +300,7 @@ describe("the draft", () => {
     ]);
   });
 
+  // @openspec clipper-drafts#sidebar-opened-again
   it("is there again when the sidebar opens again", async () => {
     renderSidebar({
       clippings: createFakeClippingStore(CLIPPING),
@@ -457,6 +460,7 @@ describe("more than one draft", () => {
   });
 
   // Drafts outlive a browser restart, but a new session opens none of them.
+  // @openspec clipper-drafts#new-browser-session
   it("opens none in a new browser session, and lists the ones kept", async () => {
     renderSidebar({
       drafts: createFakeDraftStore(clipped()),
@@ -516,6 +520,7 @@ describe("the save", () => {
     return { client, drafts };
   }
 
+  // @openspec clipper-saving#saved
   it("sends the draft, and offers to open the recipe", async () => {
     const { client } = await ready();
 
@@ -550,6 +555,7 @@ describe("the save", () => {
   });
 
   // M8: the save may have made names, so the lists load again to know them.
+  // @openspec clipper-saving#new-names
   it("loads the lists again after a save, keeping the ones shown meanwhile", async () => {
     const client = answering(COOKS_LISTS);
     await ready(client);
@@ -588,6 +594,7 @@ describe("the save", () => {
     expect(client.calls).toBe(1);
   });
 
+  // @openspec clipper-saving#saved-again
   it("says nothing changed when the server already had it", async () => {
     const client = createFakeNutrishoClient();
     client.answerSave(
@@ -609,6 +616,7 @@ describe("the save", () => {
     ).toBeVisible();
   });
 
+  // @openspec clipper-saving#warnings
   it("passes on the server's warnings", async () => {
     const client = createFakeNutrishoClient();
     client.answerSave(
@@ -632,6 +640,7 @@ describe("the save", () => {
   });
 
   // Only one group is open, so the one holding the problem is opened.
+  // @openspec clipper-saving#folded-away
   it("opens the group that stops a save", async () => {
     const draft = currentDraft(clipped())!;
     const twoGroups = withOpenGroup(
@@ -663,6 +672,7 @@ describe("the save", () => {
     ).toBeInvalid();
   });
 
+  // @openspec clipper-saving#missing-name
   it("shows what stops a save, and sends nothing", async () => {
     const { client } = await ready();
     await fireEvent.input(await nameField(), { target: { value: " " } });
@@ -675,6 +685,7 @@ describe("the save", () => {
   });
 
   // M9 (D12): the server's limits, loaded with the lists, stop a save early.
+  // @openspec clipper-saving#text-too-long
   it("refuses text too long for its field, and sends nothing", async () => {
     const { client } = await ready(answering(COOKS_LISTS));
     await listsLoaded(client);
@@ -694,6 +705,7 @@ describe("the save", () => {
 
   // Plan 012, M11: the field the server names is flagged in the editor, in
   // the editor's words.
+  // @openspec clipper-saving#refused-field
   it("flags the field the server refused, in the editor's words", async () => {
     const client = createFakeNutrishoClient();
     client.answerSave(
@@ -735,6 +747,7 @@ describe("the save", () => {
     ).toBeVisible();
   });
 
+  // @openspec clipper-saving#key-expired
   it("sends an expired key to the settings", async () => {
     const client = createFakeNutrishoClient();
     client.answerSave(
@@ -761,6 +774,7 @@ describe("the save", () => {
 });
 
 describe("Clear all", () => {
+  // @openspec clipper-drafts#clear-all
   it("drops every draft and the clipping", async () => {
     const clippings = createFakeClippingStore(CLIPPING);
     const drafts = createFakeDraftStore(
@@ -822,6 +836,7 @@ describe("asking the model", () => {
     );
   }
 
+  // @openspec clipper-models#none
   it("is not offered while the built-in scan is chosen", async () => {
     renderSidebar({
       clippings: createFakeClippingStore({ ...CLIPPING, target: "group" }),
@@ -832,6 +847,7 @@ describe("asking the model", () => {
   });
 
   // #182: the log showed nothing of the model until it was asked.
+  // @openspec clipper-models#checked
   it("checks the model when it opens, and says so in Advanced Mode", async () => {
     const model = createFakeLineModel();
     model.answer(ok(MODEL_ROWS));
@@ -885,6 +901,7 @@ describe("asking the model", () => {
     ).toBeVisible();
   });
 
+  // @openspec clipper-models#asked
   it("sends the group's lines only, and takes the rows it answers", async () => {
     const model = createFakeLineModel();
     model.answer(ok(MODEL_ROWS));
@@ -907,6 +924,7 @@ describe("asking the model", () => {
     );
   });
 
+  // @openspec clipper-models#rows
   it("puts the rows back on Undo", async () => {
     const model = createFakeLineModel();
     model.answer(ok(MODEL_ROWS));
@@ -924,6 +942,7 @@ describe("asking the model", () => {
     expect(screen.queryByText(/split 2 lines/)).toBeNull();
   });
 
+  // @openspec clipper-models#made-up
   it("keeps the scan of a row the model made up a word for", async () => {
     const model = createFakeLineModel();
     model.answer(
@@ -948,6 +967,7 @@ describe("asking the model", () => {
     ).toHaveValue("olive oil");
   });
 
+  // @openspec clipper-models#made-up
   it("keeps the scan of a row whose unit is not one of the user's", async () => {
     const model = createFakeLineModel();
     model.answer(
@@ -967,6 +987,7 @@ describe("asking the model", () => {
     ).toBeVisible();
   });
 
+  // @openspec clipper-models#another-language
   it("says which rows it translated", async () => {
     const model = createFakeLineModel();
     model.answer(
@@ -1009,6 +1030,7 @@ describe("asking the model", () => {
     ).toHaveValue("olive oil");
   });
 
+  // @openspec clipper-models#does-not-fit
   it("refuses an answer that does not fit the lines", async () => {
     const model = createFakeLineModel();
     model.answer(ok({ rows: [] }));
@@ -1117,6 +1139,7 @@ describe("asking the model about the steps", () => {
     expect(screen.queryByRole("button", { name: /Ask the model/ })).toBeNull();
   });
 
+  // @openspec clipper-models#steps
   it("sends the steps, and takes the rewrite", async () => {
     const model = createFakeLineModel();
     model.answer(ok(REWRITE));
@@ -1157,6 +1180,7 @@ describe("asking the model about the steps", () => {
     ).toBeTruthy();
   });
 
+  // @openspec clipper-models#steps-and-blurb
   it("puts the steps back on Undo", async () => {
     const model = createFakeLineModel();
     model.answer(ok(REWRITE));
@@ -1235,6 +1259,7 @@ describe("asking the model about the blurb", () => {
     expect(screen.queryByRole("button", { name: /Ask the model/ })).toBeNull();
   });
 
+  // @openspec clipper-models#blurb
   it("sends the blurb, and takes the rewrite", async () => {
     const model = createFakeLineModel();
     model.answer(ok(REWRITE));
@@ -1254,6 +1279,7 @@ describe("asking the model about the blurb", () => {
     expect(blurb()).toHaveValue("Aubergines and olive oil.");
   });
 
+  // @openspec clipper-models#steps-and-blurb
   it("puts the blurb back on Undo", async () => {
     const model = createFakeLineModel();
     model.answer(ok(REWRITE));
@@ -1363,6 +1389,7 @@ describe("asking another model once (#183)", () => {
     ).toHaveAttribute("title", expect.stringMatching(/^Hold for 2 seconds/));
   });
 
+  // @openspec clipper-models#once
   it("goes back to the default on the next click", async () => {
     const { model } = twoModels("group");
     await askOnce("Ask the model about group 1", "Haiku");

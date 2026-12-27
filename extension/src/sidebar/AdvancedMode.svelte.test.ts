@@ -98,6 +98,7 @@ describe("Advanced Mode", () => {
     ).toBe("127.0.0.1");
   });
 
+  // @openspec clipper-settings#switched
   it("switches to nutrisho.com, asking for it first and keeping the key", async () => {
     const { settings, requestHostPermission, onServerChanged } =
       renderAdvanced();
@@ -182,6 +183,7 @@ describe("Advanced Mode", () => {
     expect(screen.queryByRole("textbox", { name: "Page HTML" })).toBeNull();
   });
 
+  // @openspec clipper-settings#shown
   it("shows the log of requests and replies, oldest first, with the time", async () => {
     renderAdvanced({
       log: [
@@ -369,6 +371,7 @@ describe("your models", () => {
     expect(await screen.findByText(/No models of your own yet/)).toBeVisible();
   });
 
+  // @openspec clipper-models#added
   it("adds a set-up, which the list then shows", async () => {
     const { models, onModelsChanged, requestHostPermission } = renderAdvanced();
     await open();

@@ -9,6 +9,7 @@ from django.test import Client
 from recipes.models import Ingredient, IngredientGroup, IngredientInRecipe, Recipe, Step, Unit
 
 
+# @openspec recipe-page#quantities
 def test_format_quantity_strips_trailing_zeros():
     """Format quantity strips trailing zeros."""
     from decimal import Decimal
@@ -97,6 +98,7 @@ def _iir(quantity: Decimal | None, unit: str = "") -> IngredientInRecipe:
     )
 
 
+# @openspec plurals#more-than-one
 def test_display_ingredient_name_pluralises_above_one():
     """Display ingredient name pluralises above one."""
     from recipes.templatetags.recipe_filters import display_ingredient_name
@@ -104,6 +106,7 @@ def test_display_ingredient_name_pluralises_above_one():
     assert display_ingredient_name(_iir(Decimal("2"))) == "onions"
 
 
+# @openspec plurals#below-one
 def test_display_ingredient_name_pluralises_below_one():
     """0.5 is not 1, so it reads as a plural — 'half onions', not 'half onion'."""
     from recipes.templatetags.recipe_filters import display_ingredient_name
@@ -111,6 +114,7 @@ def test_display_ingredient_name_pluralises_below_one():
     assert display_ingredient_name(_iir(Decimal("0.5"))) == "onions"
 
 
+# @openspec plurals#one-or-none
 def test_display_ingredient_name_keeps_the_singular_at_exactly_one():
     """Display ingredient name keeps the singular at exactly one."""
     from recipes.templatetags.recipe_filters import display_ingredient_name
@@ -120,6 +124,7 @@ def test_display_ingredient_name_keeps_the_singular_at_exactly_one():
     assert display_ingredient_name(_iir(Decimal("1.00"))) == "onion"
 
 
+# @openspec plurals#with-a-unit
 def test_display_ingredient_name_keeps_the_singular_with_a_unit():
     """The unit check is what keeps mass nouns safe: 200 g onion, never onions."""
     from recipes.templatetags.recipe_filters import display_ingredient_name
@@ -127,6 +132,7 @@ def test_display_ingredient_name_keeps_the_singular_with_a_unit():
     assert display_ingredient_name(_iir(Decimal("200"), unit="g")) == "onion"
 
 
+# @openspec plurals#one-or-none
 def test_display_ingredient_name_keeps_the_singular_without_a_quantity():
     """Display ingredient name keeps the singular without a quantity."""
     from recipes.templatetags.recipe_filters import display_ingredient_name
@@ -145,6 +151,7 @@ def test_display_ingredient_name_honours_the_plural_name_override():
     assert display_ingredient_name(iir) == "broccoli"
 
 
+# @openspec plurals#more-than-one
 @pytest.mark.django_db
 def test_recipe_detail_pluralises_a_countable_ingredient(client: Client, user):
     """A stored quantity of 2 renders as "2 onions"."""
@@ -192,6 +199,7 @@ def test_display_ingredient_name_is_blank_for_a_missing_row():
     assert display_ingredient_name("") == ""
 
 
+# @openspec recipe-page#allowed-tags
 def test_safe_title_html_keeps_underline_and_strikethrough():
     """A title may carry underline and strikethrough."""
     from recipes.templatetags.recipe_filters import safe_title_html
@@ -208,6 +216,7 @@ def test_safe_title_html_drops_bold_and_italic():
     assert safe_title_html("<b>Big</b> <i>soup</i>") == "Big soup"
 
 
+# @openspec recipe-page#other-tags
 def test_safe_title_html_escapes_everything_else():
     """Anything outside the allowed tags is dropped, and text is escaped."""
     from recipes.templatetags.recipe_filters import safe_title_html
@@ -217,6 +226,7 @@ def test_safe_title_html_escapes_everything_else():
     )
 
 
+# @openspec recipe-page#tag-left-open
 def test_safe_title_html_closes_unclosed_tags():
     """An unclosed tag would underline everything after the title on the page."""
     from recipes.templatetags.recipe_filters import safe_title_html
@@ -238,6 +248,7 @@ def test_safe_title_html_keeps_trailing_entity_like_text():
     assert safe_title_html("Fish &chips") == "Fish &amp;chips"
 
 
+# @openspec recipe-page#allowed-tags
 def test_safe_blurb_html_keeps_basic_formatting():
     """A blurb may carry bold, italic, underline and strikethrough."""
     from recipes.templatetags.recipe_filters import safe_blurb_html
@@ -247,6 +258,7 @@ def test_safe_blurb_html_keeps_basic_formatting():
     )
 
 
+# @openspec recipe-page#line-breaks
 def test_safe_blurb_html_turns_new_lines_into_line_breaks():
     """New lines typed into the textarea survive as line breaks."""
     from recipes.templatetags.recipe_filters import safe_blurb_html
@@ -261,6 +273,7 @@ def test_safe_blurb_html_keeps_typed_line_breaks():
     assert safe_blurb_html("one<br>two<br/>three") == "one<br>two<br>three"
 
 
+# @openspec recipe-page#other-tags
 def test_safe_blurb_html_escapes_everything_else():
     """Anything outside the allowed tags is dropped, and text is escaped."""
     from recipes.templatetags.recipe_filters import safe_blurb_html
@@ -270,6 +283,7 @@ def test_safe_blurb_html_escapes_everything_else():
     )
 
 
+# @openspec recipe-page#tag-left-open
 def test_safe_step_html_closes_misnested_tags():
     """Closing an outer tag closes the ones nested inside it."""
     from recipes.templatetags.recipe_filters import safe_step_html

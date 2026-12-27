@@ -19,6 +19,7 @@ def test_join_step_texts(texts: list[str], expected: str):
     assert join_step_texts(texts) == expected
 
 
+# @openspec steps#inside-a-word
 @pytest.mark.parametrize(
     ("text", "at", "expected"),
     [

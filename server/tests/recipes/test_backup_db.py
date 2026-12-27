@@ -38,6 +38,7 @@ def test_schema_has_no_yaml_filename(tmp_path):
     assert "yaml_filename" not in schema
 
 
+# @openspec operations#dump
 @pytest.mark.django_db
 def test_schema_holds_no_data(user, tmp_path):
     """The committed schema never carries rows, so it is safe to check in."""
@@ -47,6 +48,7 @@ def test_schema_holds_no_data(user, tmp_path):
     assert "Secret Soup" not in schema
 
 
+# @openspec operations#same-schema
 @pytest.mark.django_db
 def test_schema_is_stable_across_runs(user, tmp_path):
     """Two runs over the same schema produce identical files, so git diffs stay quiet."""
@@ -56,6 +58,7 @@ def test_schema_is_stable_across_runs(user, tmp_path):
     assert first == second
 
 
+# @openspec operations#dump
 @pytest.mark.django_db
 def test_dump_holds_the_data(user, tmp_path):
     """The dump carries the rows, so the database can be rebuilt from it."""
@@ -111,6 +114,7 @@ def test_refuses_a_non_sqlite_database(tmp_path, monkeypatch):
         _backup(tmp_path)
 
 
+# @openspec operations#while-saving
 @pytest.mark.django_db(transaction=True)
 def test_dump_is_one_snapshot_while_the_app_writes(tmp_path):
     """A save landing mid-dump is either wholly in it or wholly out, never half.

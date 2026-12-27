@@ -36,6 +36,7 @@ def _move_steps(*, user, recipe_id: int, step_ids: list[int], seed: int) -> list
         connections.close_all()
 
 
+# @openspec steps#two-moves-at-once
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_step_moves_neither_fail_nor_break_the_sequence(user):
     """Overlapping step moves all succeed and leave index_in_sequence contiguous."""

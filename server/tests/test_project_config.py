@@ -35,7 +35,7 @@ def test_the_default_run_skips_the_browser_tests():
     pytest_options = PYPROJECT["tool"]["pytest"]["ini_options"]
     addopts = pytest_options["addopts"]
 
-    assert addopts[addopts.index("-m") + 1] == "not e2e"
+    assert addopts[addopts.index("-m") + 1] == "not e2e and not openspec"
     assert any(marker.startswith("e2e:") for marker in pytest_options["markers"])
 
 

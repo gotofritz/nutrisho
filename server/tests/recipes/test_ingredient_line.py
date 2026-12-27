@@ -13,6 +13,7 @@ def _parse(line: str) -> ParsedLine:
     return parse_ingredient_line(line, is_unit=lambda text: text.lower() in _UNITS)
 
 
+# @openspec import-export#ingredient-line
 @pytest.mark.parametrize(
     ("line", "expected"),
     [

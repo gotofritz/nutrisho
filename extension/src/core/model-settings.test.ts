@@ -366,6 +366,7 @@ describe("removeSetup", () => {
     expect(removeSetup(BOTH, "2")).toEqual({ setups: [MLX], chosen: "1" });
   });
 
+  // @openspec clipper-models#default-deleted
   it("goes back to the built-in scan when the default goes", () => {
     expect(removeSetup(BOTH, "1")).toEqual({
       setups: [HAIKU],

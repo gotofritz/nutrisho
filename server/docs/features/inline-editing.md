@@ -1,32 +1,24 @@
 # Inline editing
 
+What editing does is in `openspec/specs/recipe-editing/`, `openspec/specs/recipe-page/` and
+`openspec/specs/recipe-ingredients/`. This is how.
+
 ## Read mode and edit mode (#58)
 
-A recipe page opens to be read: `recipe` passes `reading=True`, and every
-display partial then leaves out its editor trigger, tick box and move buttons,
-and the sheet its `+ Add` buttons and selection panels. A tap while scrolling on
-a kitchen tablet opens nothing. `?edit=1` is edit mode; Edit recipe and Done
-editing, first in the margin, switch between the two, keeping the search in the
-query string so previous and next still walk the same list. Edit details shows
-in edit mode only. A recipe just created, duplicated, saved from Edit details or
-copied at other servings opens in edit mode (`_redirect_to`).
+`recipe` passes `reading=True`, and every display partial then leaves out its editor trigger,
+tick box and move buttons, and the sheet its `+ Add` buttons and selection panels. `?edit=1` is
+edit mode; the switch keeps the search in the query string, so previous and next still walk the
+same list. `_redirect_to` opens a new, duplicated or edited recipe in edit mode.
 
-The partial endpoints never set `reading`, so what they return is always
-editable: they are only reached from edit mode. A new display partial follows
-the same rule (`{% if reading %}…{% else %}…{% endif %}`).
+The partial endpoints never set `reading`, so what they return is always editable: they are
+only reached from edit mode. A new display partial follows the same rule
+(`{% if reading %}…{% else %}…{% endif %}`).
 
-In edit mode each line's trigger is a `<button type="button" class="editable">`
-(#60), styled to look like the line, so Tab reaches it and Enter or Space opens
-its editor. Escape in an open editor presses its Cancel (`data-escape`), which
-puts the line back with focus on it, or drops an unsaved draft. Resting on any
-control shows which keys work it ([key hints](browser-code-and-csp.md#key-hints-60)).
+Each line's trigger is a `<button type="button" class="editable">` (#60), styled to look like
+the line. Escape in an open editor presses its Cancel (`data-escape`).
 
-`tests/recipes/test_keyboard_access.py` walks the URLconf and parses every page
-and partial a staff owner can GET (plus the blank drafts) for what #60 forbids:
-an element other than a link, button or form field that starts a request on a
-click, a link without `href`, a link or button with no name, and a field with
-only a placeholder for a label. A new template is checked as soon as a route
-renders it.
+`tests/recipes/test_keyboard_access.py` walks the URLconf and parses every page and partial a
+staff owner can GET, so a new template is checked as soon as a route renders it.
 
 ## Inline Editing Pattern
 
@@ -49,30 +41,20 @@ Page structure (#74): `base.html` sets `<html lang="en">` and wraps `{% block co
 
 Ingredient name edit suggests names through an HTML5 `<datalist>` that starts empty (#80): shipping every name with each edit form cost 114 KB a click at 2,000 ingredients. As the user types, the input asks `recipes:ingredient_suggest` (`hx-trigger="input changed delay:200ms"`, `hx-sync="this:replace"` so a slow answer never lands over a newer one) and swaps the returned `<option>`s into the datalist. `suggest_ingredient_names` (`services/name_resolution.py`) gives the top 20 names the signed-in user sees, those starting with the text before those merely containing it. The `hx-*` attributes live on the form's widgets (`_SUGGESTED_NAME_ATTRS`), and the endpoint reads whichever of `ingredient_name` or `substitute_name` the input sent. On save, `ingredient_name` is resolved via get-or-create so renaming creates a new `Ingredient` rather than mutating a shared one.
 
-The row's optional substitute is typed in `substitute_name` (labelled "Or", sharing the same datalist and autocomplete) and shown as `or X` after the name, pluralised at the same quantity (`2 onions or shallots`). Both names resolve through `resolve_row_names` (`services/ingredient_groups.py`), which `create_row` and `save_row` call inside their transaction: `resolve_ingredient` for each, so aliases, plurals and private rows work alike, and a blank substitute clears it. A substitute that resolves to the ingredient itself (`aubergine or eggplant`) is a form error.
+Both names of a row resolve through `resolve_row_names` (`services/ingredient_groups.py`), which
+`create_row` and `save_row` call inside their transaction.
 
 ## Ingredient groups
 
-Deleting the last `IngredientInRecipe` in a group, or moving every row out of it
-via reassign, deletes the now-empty `IngredientGroup` too (`prune_empty_group` in
-`services/ingredient_groups.py`, beside `delete_row`, `delete_group`, `move_row`
-and `reassign_rows`),
-compacting the remaining group indexes. A recipe's **last** group is always kept,
-empty or not: the "+ Add ingredient" button is rendered inside a group block, so a
-recipe with zero groups could only be refilled by adding a group first. The delete
-response carries an `hx-swap-oob="delete"` for the vanished block plus a refreshed
-reassign `<select>`, since the row swap alone would leave both stale.
+`prune_empty_group`, `delete_row`, `delete_group`, `move_row` and `reassign_rows` are in
+`services/ingredient_groups.py`. A recipe's last group is always kept because the
+"+ Add ingredient" button is rendered inside a group block. When a group goes with its last row,
+the response carries an `hx-swap-oob="delete"` for the vanished block plus a refreshed reassign
+`<select>`, since the row swap alone would leave both stale.
 
-A recipe's one group may be unnamed; once it has two, each needs a name.
-`create_group` and `rename_group` check that with the recipe row locked, so two
-tabs cannot both add a blank group, and raise `GroupNameError`, which the view
-shows on the form. `IngredientGroupForm` only trims the name.
-
-Deleting a group by hand (`recipe_group_delete`) cascades to its rows, so the
-form's Delete button asks first, naming how many ingredients go and pointing to
-"Move to"; an empty group is deleted without asking. The same last-group rule
-holds: the form hides Delete for a recipe's only group, and the view, under a
-lock on the recipe row, swaps the block back in rather than delete it.
+`create_group` and `rename_group` check the names with the recipe row locked, so two tabs cannot
+both add a blank group, and raise `GroupNameError`. `recipe_group_delete` refuses the last group
+under the same lock, by swapping the block back in.
 
 Every response that re-renders groups or rows (`_groups_list.html`,
 `_iir_list.html`, `_group_block.html`, the clean-up tool's preview) passes the

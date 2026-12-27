@@ -12,6 +12,7 @@ def owner(db):
     return User.objects.create_user(username="owner-cascade", password="x")
 
 
+# @openspec accounts#owner-deleted
 @pytest.mark.django_db
 def test_deleting_owner_cascades_to_recipes(owner):
     """Deleting a user must delete their recipes, not reassign them."""

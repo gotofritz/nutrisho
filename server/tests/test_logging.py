@@ -51,6 +51,7 @@ def test_log_level_reads_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert base_settings.LOGGING["loggers"]["django"]["level"] == "DEBUG"
 
 
+# @openspec operations#quiet-level
 def test_security_events_are_never_filtered_below_warning(monkeypatch: pytest.MonkeyPatch) -> None:
     """A quiet LOG_LEVEL must not hide django.security warnings."""
     monkeypatch.setenv("LOG_LEVEL", "ERROR")
@@ -58,6 +59,7 @@ def test_security_events_are_never_filtered_below_warning(monkeypatch: pytest.Mo
     assert base_settings.LOGGING["loggers"]["django.security"]["level"] == "WARNING"
 
 
+# @openspec operations#failed-login
 @pytest.mark.django_db
 def test_failed_login_is_logged_without_the_password(
     user, caplog: pytest.LogCaptureFixture
@@ -82,6 +84,7 @@ def test_csrf_failure_is_logged(caplog: pytest.LogCaptureFixture) -> None:
     assert any(r.name == "django.security.csrf" for r in caplog.records)
 
 
+# @openspec operations#error
 @pytest.mark.django_db
 def test_unhandled_exception_is_logged_with_traceback(caplog: pytest.LogCaptureFixture) -> None:
     """A 500 leaves an ERROR on django.request carrying the exception."""

@@ -96,6 +96,7 @@ def _add_content(recipe: Recipe, *, groups: int, ingredients: int, steps: int) -
         Tag.objects.get_or_create(tag=f"tag {t}")[0].recipes.add(recipe)
 
 
+# @openspec recipe-duplication#everything-copied
 @pytest.mark.django_db
 def test_duplicate_copies_every_recipe_field(populated_recipe):
     """Every Recipe column except pk, name and creation date survives."""
@@ -104,6 +105,7 @@ def test_duplicate_copies_every_recipe_field(populated_recipe):
     _assert_every_field_copied(populated_recipe, Recipe.objects.get(pk=copy.pk))
 
 
+# @openspec recipe-duplication#everything-copied
 @pytest.mark.django_db
 def test_duplicate_copies_every_step_field(populated_recipe):
     """Every Step column, step_title included, survives a duplicate."""
@@ -123,6 +125,7 @@ def test_duplicate_copies_every_ingredient_group_field(populated_recipe):
     )
 
 
+# @openspec recipe-duplication#everything-copied
 @pytest.mark.django_db
 def test_duplicate_copies_every_ingredient_in_recipe_field(populated_recipe):
     """Every IngredientInRecipe column survives a duplicate."""
@@ -133,6 +136,7 @@ def test_duplicate_copies_every_ingredient_in_recipe_field(populated_recipe):
     )
 
 
+# @openspec recipe-duplication#everything-copied
 @pytest.mark.django_db
 def test_duplicate_leaves_original_children_in_place(populated_recipe):
     """Copied children belong to the copy; the original keeps its own."""

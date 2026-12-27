@@ -46,6 +46,7 @@ def test_adding_an_ingredient_to_a_new_group(
     assert [iir.ingredient.ingredient_name for iir in group.items.all()] == ["onion"]
 
 
+# @openspec recipe-ingredients#to-a-new-group
 def test_ticked_ingredients_move_to_a_group_made_on_the_page(
     signed_in: Page, recipe, add_ingredient, make_ingredient
 ):
@@ -77,6 +78,7 @@ def test_ticked_ingredients_move_to_a_group_made_on_the_page(
     assert [iir.ingredient.ingredient_name for iir in group.items.all()] == ["tomato"]
 
 
+# @openspec recipe-ingredients#as-one-types
 def test_typing_a_name_fills_the_suggestions(
     signed_in: Page, recipe, add_ingredient, make_ingredient
 ):

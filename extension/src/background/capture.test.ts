@@ -69,6 +69,7 @@ function deps(
 }
 
 describe("captureFromGesture", () => {
+  // @openspec clipper-capture#from-the-menu
   it("stores the selection as the clipping", async () => {
     const withDeps = deps();
 
@@ -88,6 +89,7 @@ describe("captureFromGesture", () => {
 
   // Both browsers require `open` inside the gesture's own task, so awaiting
   // the page first forfeits it.
+  // @openspec clipper-capture#from-the-menu
   it("opens the sidebar before it asks the page for anything", () => {
     const sidebar = fakeSidebar();
     const transport = createFakeRuntimeMessaging();
@@ -127,6 +129,7 @@ describe("captureFromGesture", () => {
 
   // A page no script can run on still gives the menu's own copy of the
   // selection: one line, but better than nothing, and the warning says why.
+  // @openspec clipper-capture#pages-that-cannot-be-read
   it("falls back to the menu's own text when no content script can run", async () => {
     const result = await captureFromGesture(
       {
@@ -171,6 +174,7 @@ describe("captureFromGesture", () => {
 
   // The toolbar button opens the sidebar whether or not anything is
   // selected: with nothing, the last clipping stays.
+  // @openspec clipper-capture#nothing-selected
   it("stores nothing, and keeps the last clipping, when nothing is selected", async () => {
     const earlier = clippingFrom(
       { ...CAPTURE, text: "basil" },

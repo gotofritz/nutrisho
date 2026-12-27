@@ -9,6 +9,7 @@ from django.core.management import call_command
 from recipes.models import Ingredient, IngredientGroup, IngredientInRecipe, Recipe, Step
 
 
+# @openspec operations#deleted
 @pytest.mark.django_db
 def test_delete_recipe_reports_recipe_count_not_cascade(user):
     """Output says '1 recipe' not the total cascade row count."""
@@ -28,6 +29,7 @@ def test_delete_recipe_reports_recipe_count_not_cascade(user):
     assert not Recipe.objects.filter(pk=recipe.pk).exists()
 
 
+# @openspec operations#unknown-id
 @pytest.mark.django_db
 def test_delete_recipe_no_match_warns(user):
     """Non-existent ID prints warning, no crash."""
@@ -36,6 +38,7 @@ def test_delete_recipe_no_match_warns(user):
     assert "No recipes" in out.getvalue()
 
 
+# @openspec operations#deleted
 @pytest.mark.django_db
 def test_delete_recipe_multiple_ids(user):
     """Multiple --id values delete all matching recipes; count is recipe count."""

@@ -29,6 +29,7 @@ def test_search_ingredients_empty_query_returns_all_case_insensitively_sorted(ma
     assert names == ["aubergine", "Carrot", "onion"]
 
 
+# @openspec ingredient-tool#search
 @pytest.mark.django_db
 def test_search_ingredients_matches_case_insensitive_substring(make_ingredient):
     """Search ingredients matches case insensitive substring."""
@@ -175,6 +176,7 @@ def test_recipes_referencing_ingredients_is_not_owner_scoped(
     assert [r.recipe_name for r in matches] == ["Their Soup"]
 
 
+# @openspec ingredient-tool#deleting#unused
 @pytest.mark.django_db
 def test_delete_ingredients_removes_unused_rows(make_ingredient):
     """Delete ingredients removes unused rows."""
@@ -184,6 +186,7 @@ def test_delete_ingredients_removes_unused_rows(make_ingredient):
     assert list(Ingredient.objects.values_list("pk", flat=True)) == [keep.pk]
 
 
+# @openspec ingredient-tool#used
 @pytest.mark.django_db
 def test_delete_ingredients_repoints_the_ingredient_fk_to_the_replacement(
     user, make_ingredient, make_recipe, add_ingredient
@@ -199,6 +202,7 @@ def test_delete_ingredients_repoints_the_ingredient_fk_to_the_replacement(
     assert not Ingredient.objects.filter(pk=onion.pk).exists()
 
 
+# @openspec ingredient-tool#used
 @pytest.mark.django_db
 def test_delete_ingredients_repoints_the_substitute_fk_too(
     user, make_ingredient, make_recipe, add_ingredient
@@ -215,6 +219,7 @@ def test_delete_ingredients_repoints_the_substitute_fk_too(
     assert not Ingredient.objects.filter(pk=onion.pk).exists()
 
 
+# @openspec ingredient-tool#used
 @pytest.mark.django_db
 def test_delete_ingredients_leaves_index_in_sequence_untouched(
     user, make_ingredient, make_recipe, add_ingredient
@@ -280,6 +285,7 @@ def test_delete_ingredients_with_no_ids_is_a_no_op(make_ingredient):
     assert Ingredient.objects.count() == 1
 
 
+# @openspec ingredient-tool#merged
 @pytest.mark.django_db
 def test_merge_ingredients_repoints_recipes_onto_the_survivor(
     user, make_ingredient, make_recipe, add_ingredient
@@ -369,6 +375,7 @@ def test_merge_ingredients_leaves_index_in_sequence_untouched(
     assert (first.index_in_sequence, second.index_in_sequence) == (0, 1)
 
 
+# @openspec ingredient-tool#recipe-with-both
 @pytest.mark.django_db
 def test_merge_keeps_both_rows_when_a_recipe_used_survivor_and_victim(
     user, make_ingredient, make_recipe, add_ingredient
@@ -432,6 +439,7 @@ def test_find_ingredient_duplicates_on_a_clean_database_is_empty(make_ingredient
     assert find_ingredient_duplicates() == []
 
 
+# @openspec ingredient-tool#finding-ingredients#unused
 @pytest.mark.django_db
 def test_search_ingredients_unused_only_hides_ingredients_recipes_use(
     user, make_ingredient, make_recipe, add_ingredient
@@ -444,6 +452,7 @@ def test_search_ingredients_unused_only_hides_ingredients_recipes_use(
     assert names == ["leftover"]
 
 
+# @openspec ingredient-tool#finding-ingredients#unused
 @pytest.mark.django_db
 def test_search_ingredients_unused_only_counts_substitute_references_as_used(
     user, make_ingredient, make_recipe, add_ingredient
@@ -457,6 +466,7 @@ def test_search_ingredients_unused_only_counts_substitute_references_as_used(
     assert list(search_ingredients("", unused_only=True)) == []
 
 
+# @openspec ingredient-tool#finding-ingredients#unused
 @pytest.mark.django_db
 def test_search_ingredients_unused_only_ignores_who_owns_the_recipe(
     other_user, make_ingredient, make_recipe, add_ingredient
@@ -543,6 +553,7 @@ def test_find_plural_duplicates_orders_groups_case_insensitively(make_ingredient
     assert find_plural_duplicates() == [[carrot, carrots], [tomato, tomatoes]]
 
 
+# @openspec ingredient-tool#plural-pairs
 @pytest.mark.django_db
 def test_search_ingredients_plurals_only_lists_both_halves_of_each_pair(make_ingredient):
     """Search ingredients plurals only lists both halves of each pair."""
@@ -584,6 +595,7 @@ def test_search_ingredients_plurals_only_defaults_off(make_ingredient):
     assert [i.ingredient_name for i in search_ingredients("")] == ["carrot"]
 
 
+# @openspec ingredient-tool#kept-spelling
 @pytest.mark.django_db
 def test_merge_plural_records_the_deleted_name_as_the_plural(make_ingredient):
     """The whole point: the spelling you merge away lands in the plural column."""
@@ -595,6 +607,7 @@ def test_merge_plural_records_the_deleted_name_as_the_plural(make_ingredient):
     assert not Ingredient.objects.filter(pk=apples.pk).exists()
 
 
+# @openspec ingredient-tool#kept-spelling
 @pytest.mark.django_db
 def test_merge_plural_stores_a_spelling_the_rule_would_not_produce(make_ingredient):
     """`chili` pluralises to `chilies` by rule; the stored spelling has to win."""

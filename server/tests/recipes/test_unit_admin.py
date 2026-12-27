@@ -92,6 +92,7 @@ def test_every_read_route_is_staff_only(other_client, url):
     assert other_client.get(MANAGE + url).status_code == 403
 
 
+# @openspec accounts#not-staff
 @pytest.mark.django_db
 def test_mutations_are_staff_only_and_write_nothing(other_client, other_user, private_unit):
     """Non-staff POSTs are refused before anything is written."""
@@ -113,6 +114,7 @@ def test_mutations_are_staff_only_and_write_nothing(other_client, other_user, pr
     assert punnet.owner == other_user
 
 
+# @openspec accounts#links
 @pytest.mark.django_db
 def test_config_links_the_tool_for_staff_only(staff_client, other_client):
     """The Config page lists Units beside Ingredients and Cuisines, for staff."""
@@ -123,6 +125,7 @@ def test_config_links_the_tool_for_staff_only(staff_client, other_client):
 # --- The list ----------------------------------------------------------------------
 
 
+# @openspec units#listed
 @pytest.mark.django_db
 def test_rows_show_every_unit_with_owner_aliases_and_use(user, other_user, private_unit, row_with):
     """One row per unit, global and private, with what staff need to curate it."""
@@ -137,6 +140,7 @@ def test_rows_show_every_unit_with_owner_aliases_and_use(user, other_user, priva
     assert rows[_unit("tsp").pk].row_count == 0
 
 
+# @openspec units#narrowed
 @pytest.mark.django_db
 def test_rows_search_names_and_aliases(private_unit, user):
     """`table` finds `tbsp` by its alias; a private unit by its name."""
@@ -147,6 +151,7 @@ def test_rows_search_names_and_aliases(private_unit, user):
     assert "cup" not in names
 
 
+# @openspec units#narrowed
 @pytest.mark.django_db
 def test_rows_filter_private_and_unused(user, private_unit, row_with):
     """Private only lists what awaits curation; unused only what can go freely."""
@@ -195,6 +200,7 @@ def test_columns_keep_the_filters(staff_client, user, private_unit):
 # --- Add and edit ----------------------------------------------------------------
 
 
+# @openspec units#added
 @pytest.mark.django_db
 def test_add_creates_a_global_unit(staff_client):
     """A new unit is global, with its dimension and plural."""
@@ -207,6 +213,7 @@ def test_add_creates_a_global_unit(staff_client):
     assert _checked(response.content.decode(), bale)
 
 
+# @openspec units#added
 @pytest.mark.django_db
 def test_add_needs_a_dimension_and_a_free_name(staff_client):
     """Both come back as form errors, and nothing is written."""
@@ -236,6 +243,7 @@ def test_edit_form_shows_the_unit_and_its_aliases(staff_client):
     assert "tablespoon" in html
 
 
+# @openspec units#edited
 @pytest.mark.django_db
 def test_edit_renames_and_sets_aliases(staff_client):
     """Aliases are typed comma-separated: new ones are added, missing ones removed."""
@@ -251,6 +259,7 @@ def test_edit_renames_and_sets_aliases(staff_client):
     ]
 
 
+# @openspec units#edited
 @pytest.mark.django_db
 def test_edit_refuses_an_alias_that_is_a_unit_or_another_units_alias(staff_client):
     """A spelling means one unit only; nothing is written."""
@@ -300,6 +309,7 @@ def test_edit_keeps_a_private_unit_private_and_offers_no_aliases(staff_client, u
 # --- Promote -----------------------------------------------------------------------
 
 
+# @openspec units#promoted
 @pytest.mark.django_db
 def test_promote_makes_a_private_unit_global_and_folds_in_the_same_name(
     user, other_user, private_unit, row_with
@@ -316,6 +326,7 @@ def test_promote_makes_a_private_unit_global_and_folds_in_the_same_name(
     assert their_row.unit == mine
 
 
+# @openspec units#promoted
 @pytest.mark.django_db
 def test_promote_merges_into_an_existing_global_unit(user, private_unit, row_with):
     """A private `Cup` becomes the global `cup`."""
@@ -354,6 +365,7 @@ def test_promote_route(staff_client, user, private_unit):
 # --- Merge -------------------------------------------------------------------------
 
 
+# @openspec units#merged
 @pytest.mark.django_db
 def test_merge_moves_every_users_rows_and_keeps_the_names_as_aliases(
     user, other_user, private_unit, row_with
@@ -377,6 +389,7 @@ def test_merge_moves_a_global_victims_aliases(row_with, user):
     assert not UnitAlias.objects.filter(alias_name="tsp").exists()
 
 
+# @openspec units#private-replacement
 @pytest.mark.django_db
 def test_merge_into_a_private_unit_stays_within_its_owner(user, other_user, private_unit, row_with):
     """A private unit may not land in another user's recipe; nothing is written."""
@@ -419,6 +432,7 @@ def test_merge_route_needs_two_and_a_survivor(staff_client, user, private_unit):
 # --- Delete ------------------------------------------------------------------------
 
 
+# @openspec units#deleted-with-a-replacement
 @pytest.mark.django_db
 def test_delete_moves_rows_to_the_replacement(user, private_unit, row_with):
     """Every user's rows move, and the unit goes."""
@@ -429,6 +443,7 @@ def test_delete_moves_rows_to_the_replacement(user, private_unit, row_with):
     assert row.unit == _unit("tbsp")
 
 
+# @openspec units#deleted-without-one
 @pytest.mark.django_db
 def test_delete_without_a_replacement_keeps_the_name_as_text(user, private_unit, row_with):
     """Nothing is lost: the row shows the unit as written until it is fixed."""
@@ -440,6 +455,7 @@ def test_delete_without_a_replacement_keeps_the_name_as_text(user, private_unit,
     assert not Unit.objects.filter(pk=unit.pk).exists()
 
 
+# @openspec units#private-replacement
 @pytest.mark.django_db
 def test_delete_refuses_a_private_replacement_for_another_users_rows(
     user, other_user, private_unit, row_with

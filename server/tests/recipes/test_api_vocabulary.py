@@ -39,6 +39,7 @@ def test_route_name():
     assert reverse("recipes:api_vocabulary") == URL
 
 
+# @openspec clipper-api#sections
 @pytest.mark.django_db
 def test_the_sections(user, key):
     """Named sections, so a later kind of data is a new section rather than a new endpoint."""
@@ -49,6 +50,7 @@ def test_the_sections(user, key):
     assert body["user"] == user.get_username()
 
 
+# @openspec clipper-api#spellings
 @pytest.mark.django_db
 def test_an_ingredient_comes_with_every_spelling_the_server_accepts(user, key):
     """Its plural, its aliases and their plurals; the clipper never inflects a name itself."""
@@ -70,6 +72,7 @@ def test_an_ingredient_comes_with_every_spelling_the_server_accepts(user, key):
         assert find_ingredient(spelling, owner=user) == aubergine
 
 
+# @openspec clipper-api#sections
 @pytest.mark.django_db
 def test_ingredients_are_the_global_ones_and_the_users_own(user, key, other_user):
     """Never another user's private ingredient."""
@@ -82,6 +85,7 @@ def test_ingredients_are_the_global_ones_and_the_users_own(user, key, other_user
     assert "theirs-v" not in names
 
 
+# @openspec clipper-api#spellings
 @pytest.mark.django_db
 def test_a_spelling_belongs_to_the_ingredient_the_server_resolves_it_to(user, key):
     """A name the user has globally and privately is listed once, as the global row.
@@ -106,6 +110,7 @@ def test_a_spelling_belongs_to_the_ingredient_the_server_resolves_it_to(user, ke
     assert _spellings(ingredients, "bean-v") == ["bean-vs", "pea-vxes"]
 
 
+# @openspec clipper-api#spellings
 @pytest.mark.django_db
 def test_a_unit_comes_with_every_spelling_the_server_accepts(user, key, other_user):
     """The global units and the user's own, with plurals, aliases and their plurals."""
@@ -148,6 +153,7 @@ def test_lists_are_sorted_ignoring_case(user, key):
     assert body["tags"] == sorted(body["tags"], key=str.lower)
 
 
+# @openspec clipper-api#sections
 @pytest.mark.django_db
 def test_tags_are_the_global_ones_and_the_users_own(user, key, other_user):
     """By name; a name the user has globally and privately is listed once."""
@@ -180,6 +186,7 @@ def test_limits_are_the_lengths_a_save_accepts(key):
     assert limits["step_text"] == 4000
 
 
+# @openspec clipper-api#lengths
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("field", "place"),
@@ -239,6 +246,7 @@ def test_the_number_of_queries_does_not_grow_with_the_library(user, key):
     assert queries() == before
 
 
+# @openspec clipper-api#no-valid-key
 @pytest.mark.django_db
 @pytest.mark.parametrize("auth", [None, "nsh_wrong"])
 def test_refused_without_a_valid_key(user, auth: str | None):
@@ -251,6 +259,7 @@ def test_refused_without_a_valid_key(user, auth: str | None):
     }
 
 
+# @openspec clipper-api#signed-in-on-the-site
 @pytest.mark.django_db
 def test_a_session_is_not_enough(user):
     """Like the save, it is signed in by a key only."""

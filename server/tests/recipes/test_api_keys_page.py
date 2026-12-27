@@ -32,6 +32,7 @@ def _revoke(token: ApiToken) -> str:
 # --- The service -------------------------------------------------------------------
 
 
+# @openspec api-keys#too-many
 @pytest.mark.django_db
 def test_a_user_may_hold_only_so_many_keys(user):
     """Past the cap, a new key is refused and none is made."""
@@ -57,6 +58,7 @@ def test_expires_on_is_the_sooner_of_the_two_limits(user, settings):
 # --- The Config page ------------------------------------------------------------------
 
 
+# @openspec site-pages#tools
 @pytest.mark.django_db
 def test_config_links_to_the_keys_page(auth_client):
     """Every user, not only staff, finds it on the Config page."""
@@ -66,6 +68,7 @@ def test_config_links_to_the_keys_page(auth_client):
 # --- Listing ---------------------------------------------------------------------------
 
 
+# @openspec api-keys#listed
 @pytest.mark.django_db
 def test_the_page_lists_only_the_users_own_keys(auth_client, user, other_user):
     """Name, made, last used and expiry; another user's key is not there."""
@@ -101,6 +104,7 @@ def test_no_keys_says_so(auth_client):
     assert "You have no API keys yet." in auth_client.get(KEYS).content.decode()
 
 
+# @openspec api-keys#made
 @pytest.mark.django_db
 def test_the_page_never_shows_a_stored_key(auth_client, user):
     """Only the digest is stored, and it is never sent either."""
@@ -113,6 +117,7 @@ def test_the_page_never_shows_a_stored_key(auth_client, user):
 # --- Making one -----------------------------------------------------------------------------
 
 
+# @openspec api-keys#made
 @pytest.mark.django_db
 def test_making_a_key_shows_it_once(auth_client, user):
     """The new key is on the page that answers the post, with a copy button, and works."""
@@ -163,6 +168,7 @@ def test_a_date_not_offered_is_refused(auth_client):
     assert not ApiToken.objects.exists()
 
 
+# @openspec api-keys#too-many
 @pytest.mark.django_db
 def test_one_key_too_many_is_refused_on_the_page(auth_client, user):
     """The form says to revoke one first, and no key is made."""
@@ -178,6 +184,7 @@ def test_one_key_too_many_is_refused_on_the_page(auth_client, user):
 # --- Revoking one ------------------------------------------------------------------------------
 
 
+# @openspec api-keys#revoked
 @pytest.mark.django_db
 def test_revoking_a_key_deletes_it(auth_client, user):
     """Behind a confirmation; the key stops working and the page says so."""
@@ -192,6 +199,7 @@ def test_revoking_a_key_deletes_it(auth_client, user):
     assert user_for_key(key) is None
 
 
+# @openspec api-keys#revoked
 @pytest.mark.django_db
 def test_another_users_key_is_a_404(user, other_user):
     """Even for staff, and it is left alone."""

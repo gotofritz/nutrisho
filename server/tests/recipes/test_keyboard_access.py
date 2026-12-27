@@ -216,6 +216,7 @@ def _pages(client: Client, values: dict[str, str]) -> Iterator[tuple[str, str]]:
             yield f"{method.upper()} {url}", response.content.decode()
 
 
+# @openspec recipe-editing#every-page
 @pytest.mark.django_db
 def test_every_page_and_partial_has_keyboard_reachable_named_controls(
     staff_client: Client, path_values: dict[str, str]

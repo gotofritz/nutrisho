@@ -319,6 +319,7 @@ describe("createOpenAiCompatibleModel", () => {
     });
   });
 
+  // @openspec clipper-models#slow-model
   it("gives up after the set-up's time, and says so", async () => {
     const hanging = vi.fn<FetchLike>(
       (_, init) =>
