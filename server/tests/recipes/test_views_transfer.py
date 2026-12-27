@@ -29,6 +29,7 @@ def _post(client: Client, upload: SimpleUploadedFile | None):
     return client.post(reverse("recipes:import"), data)
 
 
+# @openspec import-export#downloaded
 @pytest.mark.django_db
 def test_export_downloads_the_users_recipes(client, rich_recipe):
     """A JSON attachment holding the user's recipes, markup and all."""
@@ -62,6 +63,7 @@ def test_import_page_offers_both(client):
     assert 'type="file"' in html
 
 
+# @openspec site-pages#tools
 @pytest.mark.django_db
 def test_config_links_the_page(client):
     """The Config page leads to import and export."""
@@ -87,6 +89,7 @@ def test_import_a_nutrisho_export(client, user, other_user, rich_recipe):
     assert Recipe.objects.trashed().filter(owner=other_user, recipe_name="Old soup").exists()
 
 
+# @openspec import-export#name-taken
 @pytest.mark.django_db
 def test_import_says_what_it_renamed_and_left_out(client, user):
     """A name already taken and a cuisine that cannot be placed are both reported."""
@@ -103,6 +106,7 @@ def test_import_says_what_it_renamed_and_left_out(client, user):
     assert "the cuisine “north” was left out" in html
 
 
+# @openspec import-export#read
 @pytest.mark.django_db
 def test_import_json_ld(client, user):
     """A recipe page's JSON-LD is imported too."""
@@ -111,6 +115,7 @@ def test_import_json_ld(client, user):
     assert Recipe.objects.filter(owner=user, recipe_name="Toast").exists()
 
 
+# @openspec import-export#not-a-document
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("upload", "message"),
@@ -130,6 +135,7 @@ def test_import_refuses_a_bad_file(client, upload: bytes, message: str):
     assert not Recipe.objects.exists()
 
 
+# @openspec import-export#too-large
 @pytest.mark.django_db
 def test_import_refuses_a_large_file(client, monkeypatch):
     """An upload over the limit is not read."""

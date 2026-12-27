@@ -60,6 +60,7 @@ describe("Ask the model, and another model once (#183)", () => {
     expect(button.title).toMatch(/hold/i);
   });
 
+  // @openspec clipper-models#held
   it("opens a menu of the other models after a 1 second hold, and asks none", async () => {
     const { onAsk, button } = renderAsk();
     await hold(button, 1000);
@@ -150,6 +151,7 @@ describe("Ask the model, and another model once (#183)", () => {
     expect(button).toHaveFocus();
   });
 
+  // @openspec clipper-models#keyboard-and-right-click
   it("opens the same menu on Shift+Enter, on the first model", async () => {
     const { onAsk, button } = renderAsk();
     await fireEvent.keyDown(button, { key: "Enter", shiftKey: true });
@@ -158,6 +160,7 @@ describe("Ask the model, and another model once (#183)", () => {
     expect(onAsk).not.toHaveBeenCalled();
   });
 
+  // @openspec clipper-models#keyboard-and-right-click
   it("opens it on a right-click or the context-menu key, instead of the browser's", async () => {
     const { button } = renderAsk();
     const shown = await fireEvent.contextMenu(button);

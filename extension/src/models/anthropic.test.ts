@@ -228,6 +228,7 @@ describe("createAnthropicModel", () => {
   });
 
   // #182: a check costs nothing, sends no recipe, and finds a wrong model.
+  // @openspec clipper-models#slow-model
   it("gives up after the set-up's time, and says so", async () => {
     const hanging = vi.fn<FetchLike>(
       (_, init) =>

@@ -133,6 +133,7 @@ def test_there_is_an_example_of_each_call():
     ]
 
 
+# @openspec clipper-api#server
 @pytest.mark.django_db
 @pytest.mark.parametrize("name", sorted(p.name for p in EXAMPLES.glob("*.json")))
 @pytest.mark.usefixtures("cook")

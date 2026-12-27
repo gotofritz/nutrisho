@@ -6,6 +6,8 @@ loose ink-and-watercolour plate. The one exception is the recipe sheet, which
 keeps the look it has when printed, because the site is the tools for writing in
 that sheet.
 
+What every page has is in `openspec/specs/site-pages/`. This is the look.
+
 ## Rules
 
 - Plain CSS, no framework and no build step. Most of it styles elements, so a
@@ -64,7 +66,7 @@ refuses a font size in `px`.
   link has `aria-current="page"`.
 - Config (`config.html`): a list of the tools that need no place in the
   header, each with a line on what it is for: Trash and Import & export, and
-  for staff Ingredients and Cuisines. Account settings will join it (#150).
+  for staff Ingredients, Units and Cuisines. API keys are there too (#150).
 - Recipe list (`home.html`): a book's contents page. Each entry is the name,
   a dotted leader, then the cuisine and servings, with the blurb below. The
   list is an `<ol>` numbered in Roman numerals that continue across pages

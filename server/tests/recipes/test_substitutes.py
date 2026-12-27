@@ -37,6 +37,7 @@ def _save(auth_client, recipe, row, **fields):
     )
 
 
+# @openspec recipe-ingredients#shown
 @pytest.mark.django_db
 def test_display_shows_the_substitute_after_the_name(auth_client, recipe, row, make_ingredient):
     """`parmesan or pecorino`."""
@@ -53,6 +54,7 @@ def test_display_has_no_substitute_when_there_is_none(auth_client, recipe, row):
     assert "ingredient-substitute" not in content
 
 
+# @openspec recipe-ingredients#shown
 @pytest.mark.django_db
 def test_the_substitute_is_pluralised_like_the_ingredient(
     auth_client, recipe, make_ingredient, add_ingredient
@@ -133,6 +135,7 @@ def test_saving_a_substitute_alias_stores_the_canonical(auth_client, recipe, row
     assert row.substitute == aubergine
 
 
+# @openspec recipe-ingredients#cleared
 @pytest.mark.django_db
 def test_saving_a_blank_substitute_clears_it(auth_client, recipe, row, make_ingredient):
     """Blank means no substitute."""
@@ -153,6 +156,7 @@ def test_saving_without_the_field_clears_it(auth_client, recipe, row, make_ingre
     assert row.substitute is None
 
 
+# @openspec recipe-ingredients#itself
 @pytest.mark.django_db
 def test_a_substitute_cannot_be_the_ingredient_itself(auth_client, recipe, row):
     """`parmesan or parmesan` is refused, ignoring case."""
@@ -164,6 +168,7 @@ def test_a_substitute_cannot_be_the_ingredient_itself(auth_client, recipe, row):
     assert row.substitute is None
 
 
+# @openspec recipe-ingredients#itself
 @pytest.mark.django_db
 def test_a_substitute_cannot_be_an_alias_of_the_ingredient(auth_client, recipe, make_ingredient):
     """`aubergine or eggplant` names one ingredient twice."""
@@ -180,6 +185,7 @@ def test_a_substitute_cannot_be_an_alias_of_the_ingredient(auth_client, recipe, 
     assert row.substitute is None
 
 
+# @openspec recipe-ingredients#refused-line
 @pytest.mark.django_db
 def test_a_refused_substitute_creates_no_ingredient(auth_client, recipe, row):
     """Validation fails before anything is written."""

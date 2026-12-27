@@ -154,6 +154,7 @@ def _get(client: Client, url: str, **headers: str) -> str:
 # --- language (WCAG 3.1.1) ---------------------------------------------------
 
 
+# @openspec site-pages#page
 def test_base_template_declares_english() -> None:
     """Every page extends base.html, so its <html> names the language."""
     assert '<html class="no-js" lang="en">' in (TEMPLATES / "recipes" / "base.html").read_text()
@@ -168,6 +169,7 @@ def test_login_page_declares_english() -> None:
 # --- landmarks (WCAG 1.3.1, 2.4.1) --------------------------------------------
 
 
+# @openspec site-pages#page
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "url_name",
@@ -221,6 +223,7 @@ def test_recipe_page_navs_are_all_labelled(auth_client: Client, recipe: Recipe) 
 # --- headings (WCAG 1.3.1, 2.4.6) ---------------------------------------------
 
 
+# @openspec site-pages#recipe-outline
 @pytest.mark.django_db
 @pytest.mark.parametrize("boosted", [False, True], ids=["full", "boosted"])
 def test_recipe_page_heading_outline(auth_client: Client, recipe: Recipe, boosted: bool) -> None:
@@ -276,6 +279,7 @@ def _rule(selector: str) -> str:
     return match.group("body")
 
 
+# @openspec site-pages#fields
 @pytest.mark.parametrize(
     ("selector", "border"),
     [
@@ -311,6 +315,7 @@ def test_no_tailwind_gray_400_borders_on_inputs() -> None:
 # --- recipe list actions (WCAG 2.4.4) ------------------------------------------
 
 
+# @openspec site-pages#repeated-controls
 @pytest.mark.django_db
 def test_recipe_list_actions_name_their_recipe(auth_client: Client, user, make_recipe) -> None:
     """Every action in a row says which recipe it acts on, and the name comes first."""

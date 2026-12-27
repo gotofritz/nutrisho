@@ -20,6 +20,7 @@ def _tag_names(recipe: Recipe) -> list[str]:
 # --- Model -------------------------------------------------------------------
 
 
+# @openspec vocabularies#two-users
 @pytest.mark.django_db
 def test_two_users_may_each_have_a_private_tag_with_the_same_name(user, other_user):
     """Private names only clash within one owner."""
@@ -47,6 +48,7 @@ def test_two_global_tags_cannot_differ_by_case():
 # --- Resolution --------------------------------------------------------------
 
 
+# @openspec vocabularies#unknown-name-typed
 @pytest.mark.django_db
 def test_resolve_tag_prefers_global_then_own_and_creates_private(user, other_user):
     """Same order as ingredients: global, own, else a new private tag."""
@@ -60,6 +62,7 @@ def test_resolve_tag_prefers_global_then_own_and_creates_private(user, other_use
     assert Tag.objects.filter(tag="secret").count() == 2
 
 
+# @openspec vocabularies#another-user-s
 @pytest.mark.django_db
 def test_find_tag_never_sees_another_users_tag(user, other_user):
     """`find_tag` looks up only, and only in global plus own."""
@@ -102,6 +105,7 @@ def test_form_shows_existing_tags(user):
     assert form["tags"].value() == "quick, vegan"
 
 
+# @openspec vocabularies#too-long
 @pytest.mark.django_db
 def test_form_rejects_an_overlong_tag(user):
     """A tag longer than the column is a form error, not a 500."""
@@ -110,6 +114,7 @@ def test_form_rejects_an_overlong_tag(user):
     assert "tags" in form.errors
 
 
+# @openspec vocabularies#replaced
 @pytest.mark.django_db
 def test_metadata_edit_replaces_the_tags(auth_client, user):
     """Saving the metadata panel sets exactly the typed tags."""
@@ -124,6 +129,7 @@ def test_metadata_edit_replaces_the_tags(auth_client, user):
     assert vegan in recipe.tags.all()
 
 
+# @openspec vocabularies#replaced
 @pytest.mark.django_db
 def test_metadata_edit_can_clear_the_tags(auth_client, user):
     """An empty field removes every tag."""
@@ -133,6 +139,7 @@ def test_metadata_edit_can_clear_the_tags(auth_client, user):
     assert _tag_names(recipe) == []
 
 
+# @openspec recipe-editing#created
 @pytest.mark.django_db
 def test_new_recipe_view_saves_tags(auth_client, user):
     """The new-recipe page takes tags too."""

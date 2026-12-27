@@ -226,6 +226,9 @@ site does: no boxes, a field is a line, actions are small capitals, Clip sits
 on a sunflower wash, and errors alone are smock red. Components add layout
 only.
 
+What the clipper does is specified in [`openspec/specs/`](../openspec/specs/), in the
+`clipper-*` folders.
+
 ## Checks
 
 `make -C extension qa` runs Prettier, ESLint, `svelte-check` and `tsc`, Vitest, and a

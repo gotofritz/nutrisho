@@ -44,6 +44,7 @@ describe("content script", () => {
   });
 
   // Nothing reads the page until the user asks for a clipping there (D15).
+  // @openspec clipper-capture#not-asked
   it("does not read the page until it is asked to", () => {
     const extract = vi.fn(() => CAPTURE);
 

@@ -55,6 +55,7 @@ def test_rows_already_on_the_vocabulary_are_not_in_the_plan(legacy_row, user, ma
     assert plan_unit_normalisation() == []
 
 
+# @openspec units#applied
 @pytest.mark.django_db
 def test_apply_points_spellings_at_the_canonical_unit(legacy_row):
     """`Tbsp`, `tbs` and `cloves` become FKs and the legacy text is cleared."""
@@ -68,6 +69,7 @@ def test_apply_points_spellings_at_the_canonical_unit(legacy_row):
     assert rows[2].quantity == 2
 
 
+# @openspec units#applied
 @pytest.mark.django_db
 def test_apply_moves_a_size_word_into_preparation(legacy_row):
     """`2 small onion, chopped` becomes `2 onions, small, chopped`."""
@@ -80,6 +82,7 @@ def test_apply_moves_a_size_word_into_preparation(legacy_row):
     assert row.quantity == 2
 
 
+# @openspec units#applied
 @pytest.mark.django_db
 def test_apply_moves_to_taste_into_the_note_and_drops_the_quantity(legacy_row):
     """A quantity beside `to taste` means nothing, and scaling would multiply it."""
@@ -91,6 +94,7 @@ def test_apply_moves_to_taste_into_the_note_and_drops_the_quantity(legacy_row):
     assert result.quantities_cleared == 1
 
 
+# @openspec units#not-understood
 @pytest.mark.django_db
 def test_apply_leaves_unknown_values_for_review(legacy_row):
     """A typo stays as typed, still shown, until staff add an alias or fix it."""
@@ -105,6 +109,7 @@ def test_apply_leaves_unknown_values_for_review(legacy_row):
     assert row.unit == Unit.objects.get(name="tbsp")
 
 
+# @openspec units#not-understood
 @pytest.mark.django_db
 def test_apply_skips_a_row_whose_field_would_overflow(legacy_row):
     """Never truncate: a preparation with no room left is reported and kept."""
@@ -115,6 +120,7 @@ def test_apply_skips_a_row_whose_field_would_overflow(legacy_row):
     assert result.skipped == [row.pk]
 
 
+# @openspec units#dry-run
 @pytest.mark.django_db
 def test_command_is_a_dry_run_by_default(legacy_row, capsys):
     """Without --apply it reports and writes nothing."""

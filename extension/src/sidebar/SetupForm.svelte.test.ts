@@ -106,6 +106,7 @@ describe("the set-up form", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Mine");
   });
 
+  // @openspec clipper-models#added
   it("asks for the model's host first, then saves", async () => {
     const { requestHostPermission, onSave, onDone } = renderForm();
     await fill("Address", "http://127.0.0.1:8080/");
@@ -229,6 +230,7 @@ describe("the set-up form", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  // @openspec clipper-models#something-wrong
   it("names what is wrong at its field, and saves nothing", async () => {
     const { requestHostPermission, onSave } = renderForm();
     await fill("Address", "http://192.168.1.5:8080");
@@ -250,6 +252,7 @@ describe("the set-up form", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  // @openspec clipper-models#something-wrong
   it("refuses a name another set-up has", async () => {
     const { onSave } = renderForm({ choices: CHOICES });
     await fill("Name", "haiku");

@@ -44,6 +44,7 @@ def test_alias_names_are_unique_ignoring_case(aubergine, make_ingredient):
         IngredientAlias.objects.create(alias_name="Eggplant", canonical=make_ingredient("brinjal"))
 
 
+# @openspec vocabularies#alias-and-ingredient
 @pytest.mark.django_db
 def test_an_alias_cannot_share_a_name_with_an_ingredient(aubergine, make_ingredient):
     """A name is either an ingredient or an alias, never both."""
@@ -84,6 +85,7 @@ def test_deleting_the_canonical_deletes_its_aliases(aubergine):
     assert not IngredientAlias.objects.exists()
 
 
+# @openspec vocabularies#alias-typed
 @pytest.mark.django_db
 def test_resolve_maps_an_alias_to_its_canonical(aubergine, user):
     """Typing `eggplant` stores `aubergine`, and creates no row (#66)."""
@@ -92,6 +94,7 @@ def test_resolve_maps_an_alias_to_its_canonical(aubergine, user):
     assert Ingredient.objects.count() == 1
 
 
+# @openspec vocabularies#alias-typed
 @pytest.mark.django_db
 def test_resolve_maps_an_aliases_plural_to_its_canonical(aubergine, user):
     """`2 eggplants` is `aubergine` too: the alias's rule plural matches."""
@@ -115,6 +118,7 @@ def test_resolve_still_creates_an_unknown_name(aubergine, user):
     assert created.owner == user
 
 
+# @openspec vocabularies#alias-and-ingredient
 @pytest.mark.django_db
 def test_an_ingredient_cannot_be_renamed_onto_an_alias(aubergine, make_ingredient):
     """The clean-up tool's Edit keeps a name from being both (plan 008)."""
@@ -129,6 +133,7 @@ def _aliases() -> dict[str, str]:
     return dict(IngredientAlias.objects.values_list("alias_name", "canonical__ingredient_name"))
 
 
+# @openspec ingredient-tool#merged
 @pytest.mark.django_db
 def test_merge_records_each_victims_name_as_an_alias(aubergine, make_ingredient, user):
     """Merging `eggplant` into `aubergine` keeps `eggplant` typeable (phase 4)."""
@@ -208,6 +213,7 @@ def test_delete_without_a_replacement_drops_its_aliases(make_ingredient):
     assert not IngredientAlias.objects.exists()
 
 
+# @openspec ingredient-tool#added
 @pytest.mark.django_db
 def test_add_alias_creates_a_mapping_that_resolves(aubergine, user):
     """The explicit path (phase 5): declare `eggplant` before it is ever typed."""
@@ -224,6 +230,7 @@ def test_add_alias_is_idempotent_for_the_same_canonical(aubergine):
     assert IngredientAlias.objects.count() == 1
 
 
+# @openspec ingredient-tool#another-s-alias
 @pytest.mark.django_db
 def test_add_alias_refuses_a_name_aliasing_another_ingredient(aubergine, make_ingredient):
     """One alias, one canonical."""
@@ -249,6 +256,7 @@ def test_add_alias_refuses_a_private_canonical(user):
         add_alias(canonical_id=private.pk, alias_name="eggplant")
 
 
+# @openspec ingredient-tool#already-an-ingredient
 @pytest.mark.django_db
 def test_add_alias_onto_an_existing_row_merges_it(
     aubergine, make_ingredient, make_recipe, add_ingredient, user, other_user

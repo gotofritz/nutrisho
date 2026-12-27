@@ -21,6 +21,7 @@ def editing(signed_in: Page, make_recipe, user, add_step) -> Page:
     return signed_in
 
 
+# @openspec recipe-editing#refused
 def test_a_refused_save_shows_the_banner_and_keeps_the_text(editing: Page):
     """A 404 (the recipe was deleted elsewhere) is not swapped: the typed text stays."""
     Recipe.objects.all().delete()
@@ -38,6 +39,7 @@ def test_a_refused_save_shows_the_banner_and_keeps_the_text(editing: Page):
     expect(banner).to_be_hidden()
 
 
+# @openspec recipe-editing#no-connection
 def test_a_dropped_connection_shows_the_banner_until_a_save_succeeds(editing: Page):
     """A network failure asks the user to check the connection; the next save clears it."""
     banner = editing.locator("#save-error")

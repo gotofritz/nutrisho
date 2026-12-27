@@ -8,7 +8,7 @@ PARTS := server extension
 
 include mk/common.mk
 
-.PHONY: setup lint lint-fix fmt typecheck test qa
+.PHONY: setup lint lint-fix fmt typecheck test scenarios qa
 
 # Runs the target it is used in, in each part, stopping at the first failure.
 # The + makes `make -n` print the parts' commands too.
@@ -34,5 +34,10 @@ typecheck: ## Check the types in both parts
 test: ## Run the tests of both parts, without coverage
 	$(IN_EACH_PART)
 
-qa: ## Everything that must pass before a PR, in both parts; changes no file
+scenarios: ## Check the specs, and that every scenario has a test (needs the openspec command)
+	openspec validate --specs --strict --no-interactive
+	@$(MAKE) --no-print-directory -C server scenarios
+
+qa: ## Everything that must pass before a PR, in both parts, and the specs; changes no file
 	$(IN_EACH_PART)
+	@$(MAKE) --no-print-directory scenarios

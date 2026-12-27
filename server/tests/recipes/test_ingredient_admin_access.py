@@ -64,6 +64,7 @@ def _read_routes(recipe_id: uuid.UUID) -> list[str]:
     ]
 
 
+# @openspec accounts#not-staff
 @pytest.mark.django_db
 @pytest.mark.parametrize("htmx", [False, True], ids=["page", "htmx"])
 def test_every_read_route_is_forbidden_to_non_staff(other_client, pair, htmx):
@@ -103,6 +104,7 @@ def test_delete_is_forbidden_to_non_staff_and_writes_nothing(other_client, pair)
     assert Ingredient.objects.filter(pk__in=[onion.pk, onions.pk]).count() == 2
 
 
+# @openspec accounts#not-staff
 @pytest.mark.django_db
 def test_merge_is_forbidden_to_non_staff_and_writes_nothing(other_client, pair):
     """Merging is refused and both rows survive."""
@@ -151,6 +153,7 @@ def test_htmx_403_is_a_short_fragment_not_a_page(other_client):
     assert b"<html" not in response.content.lower()
 
 
+# @openspec accounts#refusal-explained
 @pytest.mark.django_db
 def test_page_403_explains_and_links_home(other_client):
     """A full-page visit gets a page saying the tool is staff-only."""
@@ -188,6 +191,7 @@ def test_staff_can_merge(staff_client, pair):
     assert not Ingredient.objects.filter(pk=onions.pk).exists()
 
 
+# @openspec accounts#links
 @pytest.mark.django_db
 def test_config_hides_the_manage_link_from_non_staff(other_client):
     """Non-staff see no link to a tool they cannot open."""
@@ -195,6 +199,7 @@ def test_config_hides_the_manage_link_from_non_staff(other_client):
     assert MANAGE not in html
 
 
+# @openspec accounts#links
 @pytest.mark.django_db
 def test_config_shows_the_manage_link_to_staff(staff_client):
     """Staff see the link on Config."""

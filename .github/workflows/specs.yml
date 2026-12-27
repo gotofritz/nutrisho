@@ -1,0 +1,48 @@
+name: Specs
+
+# Checks openspec/specs, and that every scenario has a test in the server or the
+# extension. Both parts' tests count, so it runs on every change: a change to one
+# part alone skips the other's workflow. It is a check a PR waits for (infra/main.tf).
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        working-directory: server
+        run: uv sync --locked --all-groups
+
+      # Node is on the runner already.
+      - name: Install OpenSpec
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Check the specs and their tests
+        run: make scenarios

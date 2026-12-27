@@ -214,6 +214,7 @@ function offered(input: HTMLElement): string[] {
 
 // M8: typing in a field offers the names in the loaded lists.
 describe("names from the lists", () => {
+  // @openspec clipper-drafts#offered
   it("offers the ingredients for an ingredient or substitute, the units for a unit", async () => {
     renderEditor();
 
@@ -247,6 +248,7 @@ describe("names from the lists", () => {
 });
 
 describe("the cuisine", () => {
+  // @openspec clipper-drafts#offered
   it("offers the cuisine tree's paths, and edits the cuisine", async () => {
     const { changed } = renderEditor();
     await openDetails();
@@ -258,6 +260,7 @@ describe("the cuisine", () => {
     expect(changed()?.cuisine).toBe("sicily");
   });
 
+  // @openspec clipper-drafts#new
   it("marks a cuisine the tree does not hold as new", async () => {
     renderEditor({ ...DRAFT, cuisine: "med.italy.marche" });
     await openDetails();
@@ -289,6 +292,7 @@ describe("the tags", () => {
     expect(changed()?.tags).toEqual(["dinner", " ice cream", " "]);
   });
 
+  // @openspec clipper-drafts#new
   it("names the tags the lists do not hold as new", async () => {
     renderEditor({ ...DRAFT, tags: ["Dinner", " ice cream", " fika"] });
     await openDetails();
@@ -352,6 +356,7 @@ describe("a whole group", () => {
     expect(toggle).toHaveTextContent("▼");
   });
 
+  // @openspec clipper-drafts#group
   it("opens another group, and closes the one open", async () => {
     const { changed } = renderLiveEditor();
 
@@ -381,6 +386,7 @@ describe("a whole group", () => {
 });
 
 describe("adding ingredients", () => {
+  // @openspec clipper-drafts#added
   it("adds a group below the others", async () => {
     const { changed } = renderEditor();
 
@@ -404,6 +410,7 @@ describe("adding ingredients", () => {
     expect(changed()?.groups).toHaveLength(1);
   });
 
+  // @openspec clipper-drafts#added
   it("adds an ingredient at the end of the open group", async () => {
     const { changed } = renderEditor({ ...DRAFT, openGroup: 1 });
 
@@ -526,6 +533,7 @@ describe("the ingredient rows", () => {
     expect(changed()?.groups[0]?.rows[0]).toBe(DRAFT.groups[0]?.rows[0]);
   });
 
+  // @openspec clipper-drafts#new
   it("marks an ingredient or unit the lists do not hold as new", async () => {
     renderEditor();
 
@@ -552,6 +560,7 @@ describe("the ingredient rows", () => {
 
   // #184: a row has seven fields, so a long list meant a lot of scrolling.
   // Each row reads as one line, as a recipe prints it, until it is opened.
+  // @openspec clipper-drafts#row
   it("shows each row as one line, and opens one to edit", async () => {
     renderEditor();
 
@@ -576,6 +585,7 @@ describe("the ingredient rows", () => {
     expect(within(row(1)).queryByRole("textbox")).toBeNull();
   });
 
+  // @openspec clipper-drafts#row
   it("opens one row at a time", async () => {
     renderEditor();
 
@@ -623,6 +633,7 @@ describe("the ingredient rows", () => {
   });
 
   // Rest is a scratch pad: what is wanted is moved to a field.
+  // @openspec clipper-ingredient-lines#not-saved
   it("says rest is not saved, and clears it", async () => {
     const { changed } = renderEditor();
     await edit(1);
@@ -736,6 +747,7 @@ describe("the ingredient rows", () => {
     });
   });
 
+  // @openspec clipper-ingredient-lines#copied
   it("copies only the part of rest picked, when there is one", async () => {
     const { changed } = renderEditor({
       ...DRAFT,
@@ -887,6 +899,7 @@ describe("the steps", () => {
     ).toHaveTextContent("1. Empty step");
   });
 
+  // @openspec clipper-drafts#step-after-row
   it("folds an open row when a step opens, one thing at a time", async () => {
     renderEditor();
     await edit(1);
@@ -897,6 +910,7 @@ describe("the steps", () => {
     expect(screen.getByRole("textbox", { name: "Step 2" })).toBeVisible();
   });
 
+  // @openspec clipper-drafts#added
   it("opens the step it adds", async () => {
     renderLiveEditor();
 
@@ -968,6 +982,7 @@ describe("moving rows and steps", () => {
     expect(changed()?.groups[0]).toEqual(DRAFT.groups[0]);
   });
 
+  // @openspec clipper-drafts#moved-past-the-end
   it("moves a group's last row into the next group, which opens", async () => {
     const { changed } = renderLiveEditor();
     await edit(2);
@@ -1025,6 +1040,7 @@ describe("moving rows and steps", () => {
 
 // M9 (D7): a heading caught inside a group starts a group of its own.
 describe("splitting a group", () => {
+  // @openspec clipper-drafts#row-that-is-a-heading
   it("makes a row the name of a new group holding the rows below it", async () => {
     const { changed } = renderLiveEditor({
       ...DRAFT,
@@ -1059,6 +1075,7 @@ describe("splitting a group", () => {
 
 // M9 (D12): text too long for its field is named at the field as it is typed.
 describe("text too long for its field", () => {
+  // @openspec clipper-saving#text-too-long
   it("marks the field, and says by how much", () => {
     render(DraftEditor, {
       draft: { ...DRAFT, name: "Lemon tart, the best" },

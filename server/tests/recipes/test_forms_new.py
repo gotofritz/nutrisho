@@ -87,6 +87,7 @@ def test_recipe_field_form_all_editable_fields_accepted(user):
         assert field in form.fields
 
 
+# @openspec steps#empty-text
 def test_step_form_rejects_empty_step_text():
     """Step form rejects empty step text."""
     form = StepForm(data={"step_text": ""})
@@ -116,6 +117,7 @@ def test_ingredient_form_accepts_valid_decimal_quantity():
     assert form.is_valid()
 
 
+# @openspec recipe-ingredients#negative-quantity
 @pytest.mark.django_db
 def test_ingredient_form_rejects_negative_quantity():
     """Ingredient form rejects negative quantity."""

@@ -96,6 +96,7 @@ describe("an ingredient group from text", () => {
     });
   });
 
+  // @openspec clipper-ingredient-lines#heading
   it("takes a first line it knows nothing in for the group's name", () => {
     expect(groupFrom("For the syrup:\n100 g sugar\n1 lemon", LISTS)).toEqual({
       name: "For the syrup",
@@ -115,6 +116,7 @@ describe("an ingredient group from text", () => {
 
   // Some sites put `, cubed` in an element of its own, so it is copied as a
   // line of its own.
+  // @openspec clipper-ingredient-lines#continued
   it("joins a line that starts with a comma to the line before", () => {
     expect(groupFrom("1 lemon\n, zested", LISTS).rows).toEqual([
       { ...EMPTY_ROW, quantity: "1", ingredient: "lemon", rest: "zested" },
@@ -164,6 +166,7 @@ describe("an ingredient group from text", () => {
 
   // Pasted from the page, `(about 2 tsp)` and `peeled and sliced` can land
   // on lines of their own.
+  // @openspec clipper-ingredient-lines#continued
   it("joins a line to the one before when it ends in a comma, or starts with a bracket", () => {
     expect(
       groupFrom("1 lemon,\nzested\n2 lemons\n(about 100 g)", LISTS).rows,
@@ -231,12 +234,14 @@ describe("an ingredient group from text", () => {
     });
   });
 
+  // @openspec clipper-ingredient-lines#heading
   it("takes a first line that starts with `For` for the name, whatever it holds", () => {
     expect(groupFrom("For the lemon syrup\n1 lemon", LISTS).name).toBe(
       "For the lemon syrup",
     );
   });
 
+  // @openspec clipper-ingredient-lines#first-line-with-an-amount
   it("names nothing when the first line starts with an amount", () => {
     expect(groupFrom("90 g maple syrup\n1 lemon", LISTS).name).toBe("");
   });
@@ -277,6 +282,7 @@ describe("the open group", () => {
     expect(removeGroup(withOpenGroup(two, 0), 1).openGroup).toBe(0);
   });
 
+  // @openspec clipper-drafts#ingredients
   it("takes the ingredients clipped to it, as rows", () => {
     const after = addTo(
       withOpenGroup(two, 0),
@@ -294,6 +300,7 @@ describe("the open group", () => {
     expect(after.groups[1]).toBe(two.groups[1]);
   });
 
+  // @openspec clipper-drafts#ingredients
   it("is started when none is open, and opened", () => {
     const after = addTo(
       withOpenGroup(two, undefined),
@@ -359,6 +366,7 @@ describe("Add to and Replace", () => {
     ]);
   });
 
+  // @openspec clipper-drafts#blurb-and-steps
   it("makes a step of each line or paragraph", () => {
     const once = addTo(
       draft(),
@@ -496,6 +504,7 @@ describe("what stops a save", () => {
     expect(checkDraft(ready)).toEqual([]);
   });
 
+  // @openspec clipper-saving#missing-name
   it("is a missing name", () => {
     expect(checkDraft(withDetails(ready, { name: "  " }))).toEqual([
       { field: "name", message: "The recipe needs a name." },
@@ -845,6 +854,7 @@ describe("the save", () => {
 
   // A row added with + and never filled in. One with only rest in it still
   // needs an ingredient, so its words are not dropped unseen.
+  // @openspec clipper-saving#empty-parts
   it("leaves out an empty row, and a group left with nothing", () => {
     const gappy = {
       ...norma,
@@ -869,6 +879,7 @@ describe("the save", () => {
     ).toEqual([["lemon"]]);
   });
 
+  // @openspec clipper-saving#empty-parts
   it("leaves out an empty step, wherever it is", () => {
     const gappy = {
       ...norma,
@@ -935,6 +946,7 @@ describe("the save", () => {
   });
 
   // Rest is a scratch pad for the row: what is wanted is moved out of it.
+  // @openspec clipper-ingredient-lines#not-saved
   it("leaves rest out, and saves the note", () => {
     const row = {
       ...EMPTY_ROW,

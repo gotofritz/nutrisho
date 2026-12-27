@@ -42,6 +42,7 @@ def test_route_name():
     assert reverse("recipes:api_recipes") == URL
 
 
+# @openspec clipper-api#saved
 @pytest.mark.django_db
 def test_submit_json_ld(user, key):
     """A scraped recipe is created for the key's user; the answer says where it is."""
@@ -75,6 +76,7 @@ def test_submit_twice_renames(user, key):
     assert body["recipes"][0]["renamed"] is True
 
 
+# @openspec clipper-api#saved
 @pytest.mark.django_db
 def test_submit_a_nutrisho_document(user, key):
     """The round-trip format is accepted too, warnings and all."""
@@ -100,6 +102,7 @@ def test_no_csrf_token_needed(user, key):
     assert _post(PANCAKES, key=key, client=client).status_code == 201
 
 
+# @openspec clipper-api#no-valid-key
 @pytest.mark.django_db
 @pytest.mark.parametrize("auth", [None, "nsh_wrong", ""])
 def test_refused_without_a_valid_key(user, auth: str | None):
@@ -113,6 +116,7 @@ def test_refused_without_a_valid_key(user, auth: str | None):
     assert not Recipe.objects.exists()
 
 
+# @openspec clipper-api#signed-in-on-the-site
 @pytest.mark.django_db
 def test_a_session_is_not_enough(user):
     """A signed-in browser session is not a key: the endpoint skips CSRF, so it must not use cookies."""
@@ -122,6 +126,7 @@ def test_a_session_is_not_enough(user):
     assert not Recipe.objects.exists()
 
 
+# @openspec clipper-api#bad-body
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("body", "message"),
@@ -189,6 +194,7 @@ def test_a_save_with_an_id_creates_the_recipe_under_it(user, key):
     assert response.json()["recipes"][0]["url"] == f"http://testserver/recipes/{recipe_id}/"
 
 
+# @openspec clipper-api#again
 @pytest.mark.django_db
 def test_the_same_save_twice_makes_one_recipe(user, key):
     """A save sent again writes nothing, and answers with the recipe the first one made."""
@@ -200,6 +206,7 @@ def test_the_same_save_twice_makes_one_recipe(user, key):
     assert list(Recipe.objects.values_list("recipe_name", flat=True)) == ["Pancakes"]
 
 
+# @openspec clipper-api#again
 @pytest.mark.django_db
 def test_a_save_whose_recipe_is_in_the_trash_answers_with_it(user, key):
     """A recipe deleted since its save is still the user's: it is not made again."""
@@ -212,6 +219,7 @@ def test_a_save_whose_recipe_is_in_the_trash_answers_with_it(user, key):
     assert Recipe.objects.count() == 1
 
 
+# @openspec clipper-api#another-user-s-id
 @pytest.mark.django_db
 def test_someone_elses_id_is_refused_without_saying_whose(user, key, other_user):
     """409, a reason that names nobody, and nothing written."""
@@ -222,6 +230,7 @@ def test_someone_elses_id_is_refused_without_saying_whose(user, key, other_user)
     assert list(Recipe.objects.values_list("recipe_name", flat=True)) == ["Secret stew"]
 
 
+# @openspec clipper-api#not-a-good-id
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "recipe_id",
@@ -236,6 +245,7 @@ def test_an_id_that_is_not_a_version_7_uuid_is_refused(user, key, recipe_id: str
     assert not Recipe.objects.exists()
 
 
+# @openspec clipper-api#not-a-good-id
 @pytest.mark.django_db
 def test_an_id_names_one_recipe(user, key):
     """400 for a body that holds more than one recipe, and nothing written."""

@@ -48,6 +48,7 @@ def test_alias_names_are_unique_ignoring_case():
         UnitAlias.objects.create(alias_name="TABLESPOON", unit=Unit.objects.get(name="tsp"))
 
 
+# @openspec units#alias
 @pytest.mark.django_db
 def test_an_alias_may_not_be_a_unit_name():
     """A name is a unit or an alias, never both."""
@@ -103,6 +104,7 @@ def test_unit_plural_follows_the_rule_or_the_override():
 # --- resolving what was typed -------------------------------------------------
 
 
+# @openspec units#variants
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("typed", "canonical"),
@@ -168,6 +170,7 @@ def _iir(
     )
 
 
+# @openspec plurals#cloves
 def test_unit_is_singular_at_one_and_without_a_quantity():
     """`1 clove`, and a bare `pinch` with no number."""
     clove = Unit(name="clove", dimension=Unit.COUNT)
@@ -175,6 +178,7 @@ def test_unit_is_singular_at_one_and_without_a_quantity():
     assert display_unit(_iir(None, unit=clove)) == "clove"
 
 
+# @openspec plurals#cloves
 def test_unit_is_plural_at_any_other_quantity():
     """`2 cloves` and `0.5 cups` come from one stored singular."""
     assert display_unit(_iir(Decimal(2), unit=Unit(name="clove", dimension=Unit.COUNT))) == "cloves"
@@ -183,6 +187,7 @@ def test_unit_is_plural_at_any_other_quantity():
     )
 
 
+# @openspec plurals#grams
 def test_an_invariant_unit_stays_as_it_is():
     """`200 g`, never `200 gs`."""
     gram = Unit(name="g", plural_name="g", dimension=Unit.MASS)
@@ -196,6 +201,7 @@ def test_unit_follows_the_displayed_quantity_when_scaled():
     assert unit_at(_iir(Decimal(2), unit=clove), Decimal(1)) == "clove"
 
 
+# @openspec units#shown
 def test_a_legacy_unit_shows_as_stored_until_it_is_cleaned_up():
     """Unreviewed text is shown verbatim, not pluralised."""
     assert display_unit(_iir(Decimal(2), legacy="Tbsp")) == "Tbsp"
@@ -253,6 +259,7 @@ def _save(auth_client, recipe, row, unit: str, **extra: str):
     return auth_client.post(f"/recipes/{recipe.pk}/ingredients/{row.pk}/save/", data)
 
 
+# @openspec units#variants
 @pytest.mark.django_db
 def test_editor_stores_the_canonical_unit_for_a_variant(auth_client, garlic_row):
     """Typing `Tablespoons` stores `tbsp`, with no error."""
@@ -273,6 +280,7 @@ def test_editor_clears_the_unit_when_left_blank(auth_client, garlic_row):
     assert row.unit is None
 
 
+# @openspec recipe-ingredients#refused-line
 @pytest.mark.django_db
 def test_editor_refuses_a_bad_row_and_writes_no_unit(auth_client, garlic_row):
     """A row the form refuses makes no unit, even an unknown one (#154)."""
@@ -285,6 +293,7 @@ def test_editor_refuses_a_bad_row_and_writes_no_unit(auth_client, garlic_row):
     assert Unit.objects.count() == before
 
 
+# @openspec units#size-word
 @pytest.mark.django_db
 def test_editor_sends_a_size_word_to_preparation(auth_client, garlic_row):
     """`small` is refused with a pointer to the field it belongs in."""
@@ -294,6 +303,7 @@ def test_editor_sends_a_size_word_to_preparation(auth_client, garlic_row):
     assert "put it under preparation" in content
 
 
+# @openspec units#amount-phrase
 @pytest.mark.django_db
 def test_editor_sends_to_taste_to_the_note(auth_client, garlic_row):
     """`to taste` is refused with a pointer to the note."""
@@ -302,6 +312,7 @@ def test_editor_sends_to_taste_to_the_note(auth_client, garlic_row):
     assert "put it under note" in content
 
 
+# @openspec units#suggestions
 @pytest.mark.django_db
 def test_editor_prefills_the_unit_and_offers_the_vocabulary(auth_client, garlic_row):
     """The edit form shows the canonical unit and suggests the others."""
@@ -312,6 +323,7 @@ def test_editor_prefills_the_unit_and_offers_the_vocabulary(auth_client, garlic_
     assert '<option value="tbsp">' in content
 
 
+# @openspec units#line-edited
 @pytest.mark.django_db
 def test_editor_prefills_a_legacy_unit_and_saving_resolves_it(auth_client, garlic_row):
     """An uncleaned row shows its text; saving it stores the canonical unit."""

@@ -24,6 +24,7 @@ def _columns(model) -> set[str]:
     return {f.name for f in model._meta.concrete_fields} - NOT_EXPORTED[model]
 
 
+# @openspec import-export#downloaded
 @pytest.mark.django_db
 def test_export_names_its_format(user):
     """The document says what it is, so an import can refuse anything else."""
@@ -41,6 +42,7 @@ def test_export_is_json(user, rich_recipe):
     assert json.loads(json.dumps(document)) == document
 
 
+# @openspec import-export#complete
 @pytest.mark.django_db
 def test_export_carries_every_column(user, rich_recipe):
     """Every column a recipe holds is in the export, so a new one cannot be forgotten.
@@ -57,6 +59,7 @@ def test_export_carries_every_column(user, rich_recipe):
     assert _columns(Ingredient) == set(document["ingredients"][0])
 
 
+# @openspec import-export#complete
 @pytest.mark.django_db
 def test_export_values(user, rich_recipe):
     """Markup as typed, quantities exact, names rather than ids, children in order."""
@@ -146,6 +149,7 @@ def test_export_lists_the_ingredients_it_uses(user, rich_recipe):
     ]
 
 
+# @openspec import-export#downloaded
 @pytest.mark.django_db
 def test_export_leaves_out_other_users_recipes(user, other_user, rich_recipe, make_recipe):
     """Only the owner's recipes, live and trashed."""

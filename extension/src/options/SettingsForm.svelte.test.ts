@@ -78,6 +78,7 @@ describe("the settings form", () => {
   });
 
   // Plan 012, D11: the key is never shown again.
+  // @openspec clipper-settings#settings-opened
   it("never shows a saved key, only that there is one", async () => {
     renderForm(
       createFakeSettingsStore({
@@ -108,6 +109,7 @@ describe("the settings form", () => {
     });
   });
 
+  // @openspec clipper-settings#field-left-empty
   it("keeps the saved key when the field is left empty", async () => {
     const { settings } = renderForm(
       createFakeSettingsStore({
@@ -128,6 +130,7 @@ describe("the settings form", () => {
 
   // Firefox refuses a permission request made outside the gesture, so it is
   // asked for first, before anything is awaited, and for the host alone.
+  // @openspec clipper-settings#saved
   it("asks for the server's host before it saves anything", async () => {
     const order: string[] = [];
     const settings = createFakeSettingsStore();
@@ -152,6 +155,7 @@ describe("the settings form", () => {
     expect(order).toEqual(["permission", "save"]);
   });
 
+  // @openspec clipper-settings#refused
   it("saves, and says what is missing, when access is refused", async () => {
     const { settings } = renderForm(
       createFakeSettingsStore(),
@@ -170,6 +174,7 @@ describe("the settings form", () => {
     expect(saved.ok && saved.value.apiKey).toBe(KEY);
   });
 
+  // @openspec clipper-settings#something-wrong
   it("names what is wrong with each field, and saves nothing", async () => {
     const { settings, requestHostPermission } = renderForm();
 

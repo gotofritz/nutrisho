@@ -26,6 +26,7 @@ def private(db):
 # --- Service -------------------------------------------------------------------
 
 
+# @openspec recipe-ingredients#order
 @pytest.mark.django_db
 def test_prefix_matches_come_before_matches_inside_the_name(make_ingredient, user):
     """`on` lists `onion` before `lemon`, each half sorted ignoring case."""
@@ -53,6 +54,7 @@ def test_blank_text_suggests_nothing(make_ingredient, user):
     assert suggest_ingredient_names("   ", owner=user) == []
 
 
+# @openspec recipe-ingredients#order
 @pytest.mark.django_db
 def test_suggestions_stop_at_the_limit(user):
     """Only the top `SUGGESTION_LIMIT` names come back, prefix matches first."""
@@ -85,6 +87,7 @@ def test_like_wildcards_are_matched_literally(make_ingredient, user):
     assert suggest_ingredient_names("a_", owner=user) == ["a_b"]
 
 
+# @openspec recipe-ingredients#other-users-ingredients
 @pytest.mark.django_db
 def test_suggestions_are_global_plus_own(make_ingredient, private, user, other_user):
     """Another user's private names never leak into the suggestions."""
@@ -133,6 +136,7 @@ def test_endpoint_escapes_names(auth_client, make_ingredient):
     assert '<option value="salt &quot;flakes&quot;">' in response.content.decode()
 
 
+# @openspec recipe-ingredients#other-users-ingredients
 @pytest.mark.django_db
 def test_endpoint_scopes_to_the_signed_in_user(auth_client, private, other_user):
     """Another user's private row stays invisible."""

@@ -80,6 +80,7 @@ def test_logout_form_is_not_boosted(auth_client, recipe, path):
     assert 'hx-boost="false"' in form
 
 
+# @openspec accounts#log-out
 @pytest.mark.django_db
 def test_logout_signs_the_user_out(auth_client):
     """Posting the log-out form ends the session and lands on the login page."""
@@ -91,6 +92,7 @@ def test_logout_signs_the_user_out(auth_client):
     assert after["Location"].startswith(LOGIN_URL)
 
 
+# @openspec accounts#log-out-by-link
 @pytest.mark.django_db
 def test_logout_rejects_get(auth_client):
     """A GET (a prefetch or a stray link) must not sign the user out."""
@@ -138,6 +140,7 @@ def test_login_page_has_no_logout_form(login_html):
     assert LOGOUT_URL not in login_html
 
 
+# @openspec accounts#back-after-logging-out
 def test_login_page_clears_htmx_history(login_html, app_js):
     """The back button must not replay the page snapshots htmx keeps in localStorage."""
     assert "data-clear-history" in login_html
@@ -145,6 +148,7 @@ def test_login_page_clears_htmx_history(login_html, app_js):
     assert "localStorage.removeItem('htmx-history-cache')" in app_js
 
 
+# @openspec accounts#wrong-password
 @pytest.mark.django_db
 def test_failed_login_shows_an_alert(user):
     """A wrong password is reported in an alert the screen reader reads out."""
@@ -158,6 +162,7 @@ def test_failed_login_shows_an_alert(user):
     assert "correct username and password" in match.group(1)
 
 
+# @openspec accounts#wrong-password
 @pytest.mark.django_db
 def test_failed_login_keeps_username(user):
     """The username survives a failed attempt so only the password is retyped."""

@@ -41,6 +41,7 @@ const NORMA = clip(
 const RAGU = clip("https://example.com/ragu", "2026-11-20T09:05:00Z", "Ragù");
 
 describe("a clipping", () => {
+  // @openspec clipper-drafts#first-clip
   it("starts the first draft, named after the page", () => {
     const drafts = afterClip(EMPTY_DRAFTS, NORMA, ids("a"), LISTS);
 
@@ -53,6 +54,7 @@ describe("a clipping", () => {
     });
   });
 
+  // @openspec clipper-drafts#same-page
   it("from the same page keeps the draft it has", () => {
     const once = afterClip(EMPTY_DRAFTS, NORMA, ids("a"), LISTS);
     const again = afterClip(
@@ -66,6 +68,7 @@ describe("a clipping", () => {
     expect(again.current).toBe("a");
   });
 
+  // @openspec clipper-drafts#another-page
   it("from another page starts a new draft, and keeps the earlier one listed", () => {
     const drafts = afterClip(
       afterClip(EMPTY_DRAFTS, NORMA, ids("a"), LISTS),
@@ -98,6 +101,7 @@ describe("a clipping", () => {
 
   // The source is the user's to change (say, to where a saved page first
   // came from); clips from the page still belong to the draft.
+  // @openspec clipper-drafts#same-page
   it("from the same page keeps the draft, whatever its source now says", () => {
     const once = afterClip(EMPTY_DRAFTS, NORMA, ids("a"), LISTS);
     const moved = withDraft(
@@ -137,6 +141,7 @@ describe("a clipping", () => {
     expect(afterClip(discarded, NORMA, ids("b"), LISTS)).toBe(discarded);
   });
 
+  // @openspec clipper-drafts#saved-ones
   it("drops the drafts already saved when it starts a new one", () => {
     const saved = markSaved(
       afterClip(EMPTY_DRAFTS, NORMA, ids("a"), LISTS),
@@ -168,6 +173,7 @@ describe("a clipping sent somewhere", () => {
     );
   }
 
+  // @openspec clipper-drafts#title
   it("replaces the name with the title", () => {
     const drafts = afterClip(
       EMPTY_DRAFTS,
@@ -195,6 +201,7 @@ describe("a clipping sent somewhere", () => {
     ]);
   });
 
+  // @openspec clipper-drafts#blurb-and-steps
   it("adds to the blurb and the steps of the draft it lands in", () => {
     const once = afterClip(
       EMPTY_DRAFTS,
@@ -258,6 +265,7 @@ describe("the list of drafts", () => {
     expect(choose(both, "nope")).toBe(both);
   });
 
+  // @openspec clipper-drafts#discarded
   it("discards a draft, and moves to the last one left", () => {
     const left = discard(both, "b");
 

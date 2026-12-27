@@ -129,6 +129,7 @@ def test_resolve_cuisine_finds_one_the_user_can_see(user):
     assert Cuisine.objects.count() == before
 
 
+# @openspec cuisines#new-cuisine
 @pytest.mark.django_db
 def test_resolve_cuisine_makes_a_private_one_inside_the_path_it_names(user, italy):
     """`med.italy.marche` goes inside the global `med.italy`."""
@@ -149,6 +150,7 @@ def test_resolve_cuisine_makes_each_missing_level(user):
     assert sweden.owner == user
 
 
+# @openspec cuisines#new-area
 @pytest.mark.django_db
 def test_resolve_cuisine_makes_an_unknown_bare_name_an_area(user):
     """A bare name nothing has becomes an area of the user's own."""
@@ -167,6 +169,7 @@ def test_resolve_cuisine_never_uses_another_users_node(user, other_user):
     assert mine.owner == user
 
 
+# @openspec cuisines#cannot-be-placed
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("text", "says"),
@@ -219,6 +222,7 @@ def test_new_recipe_makes_a_cuisine_of_the_owners_own(auth_client, user, italy):
     assert (recipe.cuisine.path, recipe.cuisine.owner) == ("med.italy.marche", user)
 
 
+# @openspec cuisines#new-cuisine
 @pytest.mark.django_db
 def test_metadata_edit_makes_a_cuisine_of_the_owners_own(auth_client, user):
     """The metadata panel takes a new cuisine too."""
@@ -233,6 +237,7 @@ def test_metadata_edit_makes_a_cuisine_of_the_owners_own(auth_client, user):
     assert (recipe.cuisine.path, recipe.cuisine.owner) == ("nordic.sweden", user)
 
 
+# @openspec cuisines#cannot-be-placed
 @pytest.mark.django_db
 def test_form_refuses_a_cuisine_it_cannot_place(user):
     """An ambiguous bare name is a form error, and makes nothing."""
@@ -280,6 +285,7 @@ def test_import_makes_a_cuisine_of_the_owners_own(user):
     assert result.warnings == []
 
 
+# @openspec import-export#cuisine-that-cannot-be-placed
 @pytest.mark.django_db
 def test_import_warns_of_a_cuisine_it_cannot_place(user):
     """An ambiguous name leaves the recipe without one, and says why."""
@@ -295,6 +301,7 @@ def test_import_warns_of_a_cuisine_it_cannot_place(user):
     assert "More than one" in result.warnings[0]
 
 
+# @openspec clipper-api#sections
 @pytest.mark.django_db
 def test_the_clippers_lists_hold_the_users_own_cuisines(user, other_user, italy):
     """The vocabulary endpoint lists the user's own paths, never another user's."""
@@ -311,6 +318,7 @@ def test_the_clippers_lists_hold_the_users_own_cuisines(user, other_user, italy)
 # --- The staff cuisine tool ------------------------------------------------------
 
 
+# @openspec cuisines#whose
 @pytest.mark.django_db
 def test_the_tool_lists_a_private_cuisine_with_its_owner(staff_client, other_user, italy):
     """Staff see every user's cuisines, each marked whose it is."""
@@ -320,6 +328,7 @@ def test_the_tool_lists_a_private_cuisine_with_its_owner(staff_client, other_use
     assert f"private to {other_user.username}" in html
 
 
+# @openspec cuisines#added
 @pytest.mark.django_db
 def test_add_offers_only_global_parents(staff_client, other_user):
     """A node staff add is global, so it never goes inside a private one."""
@@ -329,6 +338,7 @@ def test_add_offers_only_global_parents(staff_client, other_user):
     assert f'value="{_node("med").pk}"' in html
 
 
+# @openspec cuisines#made-shared
 @pytest.mark.django_db
 def test_edit_makes_a_private_cuisine_global(staff_client, other_user, italy):
     """Staff promote a user's cuisine into the shared tree."""
@@ -351,6 +361,7 @@ def test_edit_keeps_a_private_cuisine_private_unless_asked(staff_client, other_u
     assert (marche.cuisine, marche.owner) == ("Le Marche", other_user)
 
 
+# @openspec cuisines#made-shared
 @pytest.mark.django_db
 def test_edit_refuses_to_make_global_a_cuisine_inside_a_private_one(staff_client, other_user):
     """Its private parent goes global first."""
@@ -376,6 +387,7 @@ def test_merge_moves_a_private_cuisine_into_the_tree(user, other_user, italy):
     assert not Cuisine.objects.filter(pk=marche.pk).exists()
 
 
+# @openspec cuisines#another-user-s-recipes
 @pytest.mark.django_db
 def test_merge_refuses_a_private_survivor_for_others_recipes(user, other_user, italy):
     """No user's recipe ends up on a cuisine they cannot see."""
@@ -394,6 +406,7 @@ def test_merge_takes_a_private_survivor_for_the_same_owners_cuisines(other_user,
     assert not Cuisine.objects.filter(pk=marches.pk).exists()
 
 
+# @openspec cuisines#another-user-s-recipes
 @pytest.mark.django_db
 def test_delete_refuses_a_private_replacement_for_others_recipes(user, other_user, italy):
     """The same rule for Delete's replacement."""
@@ -404,6 +417,7 @@ def test_delete_refuses_a_private_replacement_for_others_recipes(user, other_use
     assert Cuisine.objects.filter(pk=sicily.pk).exists()
 
 
+# @openspec cuisines#another-user-s-recipes
 @pytest.mark.django_db
 def test_the_merge_view_says_why_it_refused(staff_client, other_user, italy):
     """A private survivor for global nodes comes back as the form's error."""

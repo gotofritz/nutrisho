@@ -43,6 +43,7 @@ def other_client(other_user):
 # --- Recipe page -----------------------------------------------------------------
 
 
+# @openspec recipe-page#source-and-cuisine
 @pytest.mark.django_db
 def test_recipe_page_shows_the_cuisine_but_not_in_print(auth_client, user):
     """The cuisine path sits in the description block, marked no-print."""
@@ -73,6 +74,7 @@ def test_every_read_route_is_staff_only(other_client, url):
     assert other_client.get(MANAGE + url).status_code == 403
 
 
+# @openspec accounts#not-staff
 @pytest.mark.django_db
 def test_mutations_are_staff_only_and_write_nothing(other_client, user):
     """Non-staff POSTs are refused before anything is written."""
@@ -90,6 +92,7 @@ def test_mutations_are_staff_only_and_write_nothing(other_client, user):
     assert italy.cuisine == "italy"
 
 
+# @openspec accounts#links
 @pytest.mark.django_db
 def test_config_links_the_tool_for_staff_only(staff_client, other_client):
     """The link sits on Config beside Ingredients, for staff only."""
@@ -129,6 +132,7 @@ def test_selection_lists_the_staff_members_recipes(staff_client, user, other_use
 # --- Add / Edit ------------------------------------------------------------------
 
 
+# @openspec cuisines#added
 @pytest.mark.django_db
 def test_add_creates_a_node_under_its_parent(staff_client):
     """Staff add anglo.canada.quebec."""
@@ -167,6 +171,7 @@ def test_edit_needs_exactly_one_selected(staff_client):
     assert staff_client.get(MANAGE + "edit/", {"cuisine_ids": ids[:1]}).status_code == 200
 
 
+# @openspec cuisines#renamed-and-moved
 @pytest.mark.django_db
 def test_edit_renames_and_moves_a_node(staff_client):
     """Renaming and re-parenting go through the model's validation."""
@@ -192,6 +197,7 @@ def test_edit_refuses_a_move_that_breaks_the_depth_limit(staff_client):
 # --- Merge -----------------------------------------------------------------------
 
 
+# @openspec cuisines#merged
 @pytest.mark.django_db
 def test_merge_moves_recipes_to_the_survivor(staff_client, user, other_user):
     """Every owner's recipes follow; the other nodes go."""
@@ -209,6 +215,7 @@ def test_merge_moves_recipes_to_the_survivor(staff_client, user, other_user):
         assert recipe.cuisine == keep
 
 
+# @openspec cuisines#something-inside-it
 @pytest.mark.django_db
 def test_merge_refuses_a_node_with_children(staff_client):
     """Merging away italy would orphan its regions: 422, nothing written."""
@@ -231,6 +238,7 @@ def test_merge_needs_a_survivor_from_the_selection(staff_client):
 # --- Delete ----------------------------------------------------------------------
 
 
+# @openspec cuisines#deleted
 @pytest.mark.django_db
 def test_delete_with_a_replacement_moves_recipes(staff_client, user):
     """Recipes move to the replacement before the node goes."""
@@ -244,6 +252,7 @@ def test_delete_with_a_replacement_moves_recipes(staff_client, user):
     assert not Cuisine.objects.filter(pk=malta.pk).exists()
 
 
+# @openspec cuisines#deleted
 @pytest.mark.django_db
 def test_delete_without_a_replacement_clears_the_cuisine(staff_client, user):
     """With no replacement, recipes keep no cuisine."""
@@ -254,6 +263,7 @@ def test_delete_without_a_replacement_clears_the_cuisine(staff_client, user):
     assert recipe.cuisine is None
 
 
+# @openspec cuisines#something-inside-it
 @pytest.mark.django_db
 def test_delete_refuses_a_node_with_children(staff_client):
     """Deleting italy would orphan its regions: 422, nothing written."""
@@ -263,6 +273,7 @@ def test_delete_refuses_a_node_with_children(staff_client):
     assert Cuisine.objects.filter(pk=italy.pk).exists()
 
 
+# @openspec cuisines#deleted
 @pytest.mark.django_db
 def test_delete_confirmation_counts_every_owners_recipes(staff_client, user, other_user):
     """The confirmation warns about recipes the staff member cannot see."""
@@ -281,6 +292,7 @@ def _picked_paths(html: str) -> set[str]:
     return set(re.findall(r'<span class="cuisine-path">([^<]+)</span>', html))
 
 
+# @openspec cuisines#unused
 @pytest.mark.django_db
 def test_unused_only_hides_used_nodes_and_their_ancestors(staff_client, other_user):
     """A node is used if any user's recipe sits on it or anywhere below it."""
@@ -310,6 +322,7 @@ def test_page_has_the_unused_only_checkbox(staff_client):
     assert re.search(r'id="cuisine-unused-only"[^>]*\bchecked\b', html, flags=re.DOTALL)
 
 
+# @openspec cuisines#something-inside-it
 @pytest.mark.django_db
 def test_delete_takes_a_whole_branch_when_every_child_is_selected(staff_client):
     """Selecting a node and everything below it deletes the lot."""
@@ -338,6 +351,7 @@ def _listed_paths(html: str) -> list[str]:
     return re.findall(r'<span class="cuisine-path">([^<]+)</span>', html)
 
 
+# @openspec cuisines#sorting
 @pytest.mark.django_db
 def test_list_is_alphabetical_by_default(staff_client):
     """A to Z by path, whenever each node was added."""
@@ -347,6 +361,7 @@ def test_list_is_alphabetical_by_default(staff_client):
     assert paths[0] == "Aardvark"
 
 
+# @openspec cuisines#sorting
 @pytest.mark.django_db
 def test_list_can_be_sorted_in_the_order_nodes_were_added(staff_client):
     """Oldest first, so rows that predate the seeded tree sit above it."""

@@ -63,6 +63,7 @@ function sent(fetch: ReturnType<typeof vi.fn<FetchLike>>) {
 describe("the lists call", () => {
   const example = apiExample("vocabulary.json");
 
+  // @openspec clipper-api#clipper
   it("sends the request the server's example shows", async () => {
     const fetch = replying(example);
 
@@ -86,6 +87,7 @@ describe("the lists call", () => {
     expect(sent(fetch).init.credentials).toBe("omit");
   });
 
+  // @openspec clipper-api#clipper
   it("reads the example's reply as the user's lists", async () => {
     const lists = await client(replying(example)).vocabulary();
 
@@ -321,6 +323,7 @@ const NORMA: RecipeDraft = {
 describe("the save", () => {
   const example = apiExample("save.json");
 
+  // @openspec clipper-api#clipper
   it("sends the request the server's example shows", async () => {
     const fetch = replying(example);
 
@@ -340,6 +343,7 @@ describe("the save", () => {
     expect(init.credentials).toBe("omit");
   });
 
+  // @openspec clipper-saving#saved
   it("answers with where the new recipe is, to open in edit mode", async () => {
     expect(await client(replying(example)).saveRecipe(NORMA)).toEqual({
       ok: true,

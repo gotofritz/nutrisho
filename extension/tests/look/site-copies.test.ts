@@ -46,6 +46,7 @@ function filesUnder(dir: string): string[] {
 }
 
 describe("the site's look, copied", () => {
+  // @openspec clipper-settings#same
   it("has every one of the site's tokens, with the same value", () => {
     const site = rootTokens(SITE_CSS);
     for (const token of SHEET_TOKENS) site.delete(token);
@@ -63,6 +64,7 @@ describe("the site's look, copied", () => {
     expect(fontFaces(TOKENS_CSS)).toEqual(site);
   });
 
+  // @openspec clipper-settings#same
   it("carries the same font files, byte for byte, and no others", () => {
     const fonts = resolve(EXTENSION, "public/fonts");
     const copied = filesUnder(fonts);

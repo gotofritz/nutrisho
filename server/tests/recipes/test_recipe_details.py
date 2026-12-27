@@ -17,6 +17,7 @@ def _page(auth_client, recipe) -> str:
     return auth_client.get(f"/recipes/{recipe.pk}/").content.decode()
 
 
+# @openspec recipe-page#cuisine-and-tags
 @pytest.mark.django_db
 def test_tags_show_as_links_to_the_filtered_list(auth_client, user, recipe):
     """Each tag links to the recipe list filtered by it, A to Z."""
@@ -35,6 +36,7 @@ def test_no_tag_list_without_tags(auth_client, recipe):
     assert "recipe-tags" not in _page(auth_client, recipe)
 
 
+# @openspec recipe-page#cuisine-and-tags
 @pytest.mark.django_db
 def test_cuisine_links_to_the_filtered_list(auth_client, recipe):
     """The cuisine path links to the list filtered by that node."""
@@ -47,6 +49,7 @@ def test_cuisine_links_to_the_filtered_list(auth_client, recipe):
     assert ">testland.north</a>" in content
 
 
+# @openspec recipe-page#source-on-the-web
 @pytest.mark.django_db
 def test_a_web_source_is_a_link(auth_client, recipe):
     """A URL opens the page it names, without passing on the opener."""
@@ -56,6 +59,7 @@ def test_a_web_source_is_a_link(auth_client, recipe):
     assert '<a href="https://example.com/caponata" rel="noopener noreferrer"' in content
 
 
+# @openspec recipe-page#source-on-the-web
 @pytest.mark.django_db
 def test_a_book_source_is_plain_text(auth_client, recipe):
     """`Moro, p. 112` is shown as typed, not linked."""
@@ -66,6 +70,7 @@ def test_a_book_source_is_plain_text(auth_client, recipe):
     assert 'href="Moro' not in content
 
 
+# @openspec recipe-page#source-on-the-web
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "source",
@@ -80,6 +85,7 @@ def test_only_http_urls_become_links(auth_client, recipe, source):
     assert 'rel="noopener noreferrer"' not in content
 
 
+# @openspec recipe-page#source-and-cuisine
 @pytest.mark.django_db
 def test_the_source_is_left_off_a_printed_page(auth_client, recipe):
     """Where a recipe came from is for the screen; a printout is for cooking."""

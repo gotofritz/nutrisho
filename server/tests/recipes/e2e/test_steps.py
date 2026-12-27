@@ -42,6 +42,7 @@ def _stored(recipe: Recipe) -> list[str]:
     )
 
 
+# @openspec recipe-editing#saved-out-of-order
 def test_new_steps_land_where_their_drafts_sit(signed_in: Page, recipe, add_step):
     """Two open drafts saved out of order keep their on-screen order (position calculation)."""
     add_step(recipe=recipe, text="Toast the rice.")
@@ -65,6 +66,7 @@ def test_new_steps_land_where_their_drafts_sit(signed_in: Page, recipe, add_step
     assert _stored(recipe) == expected
 
 
+# @openspec recipe-editing#cancelled
 def test_a_draft_can_be_cancelled_without_a_request(signed_in: Page, recipe, add_step):
     """Cancel on a draft removes it from the page and stores nothing."""
     add_step(recipe=recipe, text="Toast the rice.")
@@ -105,6 +107,7 @@ def test_moving_a_step_down_reorders_the_list(signed_in: Page, recipe, add_step)
     assert _stored(recipe) == ["Add the stock.", "Toast the rice."]
 
 
+# @openspec steps#emoji-and-line-breaks
 def test_split_at_cursor_counts_code_points_across_a_line_break(signed_in: Page, recipe, add_step):
     """The offset `app.js` posts matches the server's count of the typed text.
 
@@ -126,6 +129,7 @@ def test_split_at_cursor_counts_code_points_across_a_line_break(signed_in: Page,
     assert _stored(recipe) == ["Melt the\n🧈🧈🧈 butter.", "Go on."]
 
 
+# @openspec steps#one-half-blank
 def test_a_split_with_a_blank_half_keeps_the_form_open(signed_in: Page, recipe, add_step):
     """A cursor before the first word answers 422 into the form, typed text kept."""
     add_step(recipe=recipe, text="Toast the rice.")
@@ -141,6 +145,7 @@ def test_a_split_with_a_blank_half_keeps_the_form_open(signed_in: Page, recipe, 
     assert _stored(recipe) == ["Toast the rice."]
 
 
+# @openspec steps#panel
 def test_the_selection_panel_follows_the_checkboxes(signed_in: Page, recipe, add_step):
     """The bulk panel shows the count, enables Merge from two, and Cancel clears it."""
     for text in ("One.", "Two.", "Three."):
@@ -182,6 +187,7 @@ def test_merging_appends_onto_the_highest_step(signed_in: Page, recipe, add_step
     assert _stored(recipe) == ["One. Three.", "Two."]
 
 
+# @openspec steps#bulk-delete
 def test_bulk_delete_asks_first_and_removes_the_selection(signed_in: Page, recipe, add_step):
     """Delete confirms, then removes only the checked steps."""
     for text in ("One.", "Two.", "Three."):

@@ -116,6 +116,7 @@ def test_visually_hidden_class_is_defined():
 # --- autofocus on the first field of every inline form ---------------------
 
 
+# @openspec recipe-editing#editor-opened
 @pytest.mark.django_db
 @pytest.mark.parametrize("field_name", ["recipe_name", "short_description", "servings"])
 def test_field_edit_autofocuses_its_input(auth_client, recipe, field_name):
@@ -124,6 +125,7 @@ def test_field_edit_autofocuses_its_input(auth_client, recipe, field_name):
     assert "autofocus" in _tag(html, f'name="{field_name}"')
 
 
+# @openspec recipe-editing#editor-opened
 @pytest.mark.django_db
 def test_step_edit_autofocuses_the_title(auth_client, recipe, step):
     """The step form's first field is the title."""
@@ -139,6 +141,7 @@ def test_new_step_form_autofocuses_the_title(auth_client, recipe):
     assert "autofocus" in _tag(response.content.decode(), 'name="step_title"')
 
 
+# @openspec recipe-editing#editor-opened
 @pytest.mark.django_db
 def test_ingredient_edit_autofocuses_the_quantity(auth_client, recipe, iir):
     """The ingredient form's first field is the quantity."""
@@ -181,6 +184,7 @@ def test_delete_panel_autofocuses_cancel(auth_client, recipe):
 # --- stable ids on move buttons, so htmx refocuses them --------------------
 
 
+# @openspec recipe-editing#moved
 @pytest.mark.django_db
 def test_move_buttons_have_stable_ids(auth_client, recipe, step, group, iir):
     """The ids let htmx refocus a move button after the list is re-rendered."""
@@ -190,6 +194,7 @@ def test_move_buttons_have_stable_ids(auth_client, recipe, step, group, iir):
         assert f'id="{prefix}-down"' in html
 
 
+# @openspec recipe-editing#moved
 @pytest.mark.django_db
 def test_step_move_keeps_the_button_ids(auth_client, recipe, step):
     """The re-rendered list carries the same ids, so focus stays on the button."""
@@ -268,6 +273,7 @@ def test_page_headings_are_focusable(auth_client, recipe):
 # --- error messages and invalid fields -------------------------------------
 
 
+# @openspec recipe-editing#errors
 def test_every_form_error_is_an_alert():
     """Each 422 message is read out as soon as it appears."""
     for path in TEMPLATES.rglob("*.html"):
@@ -275,6 +281,7 @@ def test_every_form_error_is_an_alert():
             assert 'role="alert"' in tag, f"{path.name}: {tag}"
 
 
+# @openspec recipe-editing#errors
 @pytest.mark.django_db
 def test_ingredient_name_error_marks_the_input(auth_client, recipe, iir):
     """The hand-rendered ingredient input points at its error, like Django's own."""
@@ -328,6 +335,7 @@ def test_new_recipe_cuisine_error_marks_the_input(auth_client):
 # --- deletions are announced -----------------------------------------------
 
 
+# @openspec recipe-editing#deleted
 @pytest.mark.django_db
 def test_step_delete_is_announced(auth_client, recipe, step):
     """A deleted row just vanishes, so the response says what happened."""
@@ -348,6 +356,7 @@ def test_steps_bulk_delete_is_announced(auth_client, recipe, step):
     assert _announced(response) == "1 step deleted."
 
 
+# @openspec recipe-editing#deleted
 @pytest.mark.django_db
 def test_ingredient_delete_is_announced(auth_client, recipe, iir):
     """Ingredient rows too, including the one that prunes its group."""
@@ -357,6 +366,7 @@ def test_ingredient_delete_is_announced(auth_client, recipe, iir):
     assert _announced(response) == "Ingredient deleted."
 
 
+# @openspec recipe-editing#deleted
 @pytest.mark.django_db
 def test_group_delete_is_announced(auth_client, recipe, group):
     """And groups."""

@@ -25,6 +25,7 @@ describe("the defaults", () => {
 });
 
 describe("checkSettings", () => {
+  // @openspec clipper-settings#this-computer
   it("accepts a loopback address and a key", () => {
     expect(
       checkSettings({ serverUrl: "http://127.0.0.1:8987", apiKey: KEY }),
@@ -46,6 +47,7 @@ describe("checkSettings", () => {
     });
   });
 
+  // @openspec clipper-settings#site
   it("accepts nutrisho.com over https", () => {
     expect(
       checkSettings({ serverUrl: "https://nutrisho.com/", apiKey: KEY }),

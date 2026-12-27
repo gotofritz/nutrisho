@@ -45,6 +45,7 @@ def other_client(other_user):
 # --- Services ---
 
 
+# @openspec recipe-trash#deleted
 @pytest.mark.django_db
 def test_trash_recipe_keeps_the_row_and_its_contents(recipe, add_step):
     """Trashing stamps deleted_at; the recipe and its steps stay in the database."""
@@ -62,6 +63,7 @@ def test_live_and_trashed_querysets_split_recipes(recipe, trashed):
     assert list(Recipe.objects.trashed()) == [trashed]
 
 
+# @openspec recipe-trash#hidden
 @pytest.mark.django_db
 def test_search_leaves_out_trashed_recipes(user, recipe, trashed):
     """The list and its search never show a trashed recipe."""
@@ -69,6 +71,7 @@ def test_search_leaves_out_trashed_recipes(user, recipe, trashed):
     assert list(search_recipes(owner=user, search=RecipeSearch(query="stew"))) == []
 
 
+# @openspec recipe-trash#hidden
 @pytest.mark.django_db
 def test_filter_choices_leave_out_cuisines_and_tags_only_trashed_recipes_use(user, recipe, trashed):
     """A cuisine or tag on trashed recipes alone would filter the list to nothing."""
@@ -79,6 +82,7 @@ def test_filter_choices_leave_out_cuisines_and_tags_only_trashed_recipes_use(use
     assert tag_choices(user) == []
 
 
+# @openspec recipe-trash#name-free-again
 @pytest.mark.django_db
 def test_a_trashed_name_is_free_for_a_new_recipe(user, trashed):
     """The per-owner name rule applies to live recipes only."""
@@ -95,6 +99,7 @@ def test_restore_recipe_brings_it_back(trashed):
     assert restored.recipe_name == "Old stew"
 
 
+# @openspec recipe-trash#name-taken-since
 @pytest.mark.django_db
 def test_restore_renames_when_a_live_recipe_took_the_name(user, make_recipe, trashed):
     """A clash with a live recipe gets the restored one a "Restored" suffix."""
@@ -105,6 +110,7 @@ def test_restore_renames_when_a_live_recipe_took_the_name(user, make_recipe, tra
     assert restored.deleted_at is None
 
 
+# @openspec recipe-trash#name-taken-since
 @pytest.mark.django_db
 def test_restore_numbers_the_suffix_on_a_second_clash(user, make_recipe, trashed):
     """A second clash counts up, as duplicate names do."""
@@ -114,6 +120,7 @@ def test_restore_numbers_the_suffix_on_a_second_clash(user, make_recipe, trashed
     assert restored.recipe_name == "Old stew Restored 2"
 
 
+# @openspec recipe-trash#trash-page
 @pytest.mark.django_db
 def test_trashed_recipes_lists_the_owners_newest_first(user, other_user, make_recipe):
     """Most recently deleted first; another user's trash is not listed."""
@@ -145,6 +152,7 @@ def test_delete_view_moves_the_recipe_to_the_trash(auth_client, recipe):
     assert recipe.deleted_at is not None
 
 
+# @openspec recipe-trash#deleted
 @pytest.mark.django_db
 def test_delete_goes_on_to_the_next_live_recipe(auth_client, user, make_recipe):
     """A trashed neighbour is skipped."""
@@ -165,6 +173,7 @@ def test_the_next_page_offers_undo(auth_client, recipe):
     assert ">Undo</button>" in page
 
 
+# @openspec recipe-trash#undo
 @pytest.mark.django_db
 def test_undo_is_offered_once(auth_client, recipe):
     """The toast goes once it has been shown."""
@@ -173,6 +182,7 @@ def test_undo_is_offered_once(auth_client, recipe):
     assert ">Undo</button>" not in auth_client.get("/recipes/").content.decode()
 
 
+# @openspec recipe-trash#deleted
 @pytest.mark.django_db
 def test_delete_panel_says_the_recipe_can_be_restored(auth_client, recipe):
     """The confirmation no longer says the delete is final."""
@@ -186,6 +196,7 @@ def test_delete_panel_says_the_recipe_can_be_restored(auth_client, recipe):
 # --- A trashed recipe is out of reach ---
 
 
+# @openspec recipe-trash#hidden
 @pytest.mark.django_db
 def test_trashed_recipe_page_is_404(auth_client, trashed):
     """Its page is gone until it is restored."""
@@ -205,6 +216,7 @@ def test_trashed_recipe_cannot_be_edited(auth_client, trashed):
     assert trashed.recipe_name == "Old stew"
 
 
+# @openspec recipe-trash#hidden
 @pytest.mark.django_db
 def test_list_leaves_out_trashed_recipes(auth_client, recipe, trashed):
     """The recipe list shows live recipes only."""
@@ -234,12 +246,14 @@ def test_trash_page_says_when_it_is_empty(auth_client, recipe):
     assert "The trash is empty." in auth_client.get("/recipes/trash/").content.decode()
 
 
+# @openspec recipe-trash#trash-page
 @pytest.mark.django_db
 def test_trash_page_hides_other_users_recipes(other_client, trashed):
     """Another user's trash is private."""
     assert "Old stew" not in other_client.get("/recipes/trash/").content.decode()
 
 
+# @openspec site-pages#tools
 @pytest.mark.django_db
 def test_config_page_links_to_the_trash(auth_client, recipe):
     """The trash is reachable from Config, which every page's header links."""
@@ -298,6 +312,7 @@ def test_restore_view_rejects_get(auth_client, trashed):
 # --- Purge ---
 
 
+# @openspec recipe-trash#from-the-trash
 @pytest.mark.django_db
 def test_purge_view_deletes_for_good_and_returns_to_the_trash(auth_client, trashed):
     """Delete forever removes the row and goes back to the trash page."""
@@ -314,6 +329,7 @@ def test_purge_view_htmx_redirects_to_the_trash(auth_client, trashed):
     assert response["HX-Redirect"] == "/recipes/trash/"
 
 
+# @openspec recipe-trash#not-in-the-trash
 @pytest.mark.django_db
 def test_purge_view_refuses_a_live_recipe(auth_client, recipe):
     """A live recipe has to go through the trash first."""

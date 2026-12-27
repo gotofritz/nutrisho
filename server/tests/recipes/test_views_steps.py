@@ -91,6 +91,7 @@ def test_step_edit_cancel_button_points_to_display(auth_client, recipe, step):
     assert display_url in content
 
 
+# @openspec recipe-editing#saved
 @pytest.mark.django_db
 def test_step_save_post_valid_saves_and_returns_display(auth_client, recipe, step):
     """Step save post valid saves and returns display."""
@@ -117,6 +118,7 @@ def test_step_save_accepts_text_longer_than_512(auth_client, recipe, step):
     assert step.step_text == long_text
 
 
+# @openspec recipe-editing#not-valid
 @pytest.mark.django_db
 def test_step_save_post_invalid_returns_form(auth_client, recipe, step):
     """Step save post invalid returns form."""
@@ -138,6 +140,7 @@ def test_step_delete_removes_step(auth_client, recipe, step):
     assert not Step.objects.filter(pk=step_id).exists()
 
 
+# @openspec steps#deleted
 @pytest.mark.django_db
 def test_step_delete_reorders_remaining(auth_client, recipe, two_steps):
     """Step delete reorders remaining."""
@@ -147,6 +150,7 @@ def test_step_delete_reorders_remaining(auth_client, recipe, two_steps):
     assert second.index_in_sequence == 0
 
 
+# @openspec recipe-editing#nothing-stored-yet
 @pytest.mark.django_db
 def test_step_add_does_not_create_step(auth_client, recipe):
     """Add only renders a blank form; the row is created on Save (create)."""
@@ -173,6 +177,7 @@ def test_step_create_valid_creates_step(auth_client, recipe):
     assert "Chop onions" in response.content.decode()
 
 
+# @openspec steps#added
 @pytest.mark.django_db
 def test_step_create_appends_after_existing(auth_client, recipe, two_steps):
     """Step create appends after existing."""
@@ -181,6 +186,7 @@ def test_step_create_appends_after_existing(auth_client, recipe, two_steps):
     assert step.index_in_sequence == 2
 
 
+# @openspec steps#added
 @pytest.mark.django_db
 def test_step_create_inserts_at_posted_position(auth_client, recipe, two_steps):
     """Two drafts saved in reverse order keep their on-screen positions."""
@@ -309,6 +315,7 @@ def test_step_save_get_not_allowed(auth_client, recipe, step):
     assert response.status_code == 405
 
 
+# @openspec recipe-page#allowed-tags
 @pytest.mark.django_db
 def test_step_display_renders_allowed_html_tags(auth_client, recipe):
     """Step display renders allowed html tags."""
@@ -325,6 +332,7 @@ def test_step_display_renders_allowed_html_tags(auth_client, recipe):
     assert "<u>under</u>" in content
 
 
+# @openspec recipe-page#other-tags
 @pytest.mark.django_db
 def test_step_display_strips_disallowed_html_tags(auth_client, recipe):
     """Step display strips disallowed html tags."""
@@ -363,6 +371,7 @@ def three_steps(recipe):
     return s0, s1, s2
 
 
+# @openspec steps#moved
 @pytest.mark.django_db
 def test_step_move_up_swaps_indexes(auth_client, recipe, three_steps):
     """Step move up swaps indexes."""
@@ -374,6 +383,7 @@ def test_step_move_up_swaps_indexes(auth_client, recipe, three_steps):
     assert s0.index_in_sequence == 1
 
 
+# @openspec steps#moved
 @pytest.mark.django_db
 def test_step_move_down_swaps_indexes(auth_client, recipe, three_steps):
     """Step move down swaps indexes."""
@@ -385,6 +395,7 @@ def test_step_move_down_swaps_indexes(auth_client, recipe, three_steps):
     assert s1.index_in_sequence == 0
 
 
+# @openspec steps#moved
 @pytest.mark.django_db
 def test_step_move_up_at_first_is_noop(auth_client, recipe, three_steps):
     """Step move up at first is noop."""
@@ -395,6 +406,7 @@ def test_step_move_up_at_first_is_noop(auth_client, recipe, three_steps):
     assert s0.index_in_sequence == 0
 
 
+# @openspec steps#moved
 @pytest.mark.django_db
 def test_step_move_down_at_last_is_noop(auth_client, recipe, three_steps):
     """Step move down at last is noop."""
@@ -450,6 +462,7 @@ def test_step_create_recipe_deleted_concurrently_returns_404(auth_client, recipe
     assert not Step.objects.filter(step_text="Simmer for 30 minutes").exists()
 
 
+# @openspec recipe-editing#row-gone
 @pytest.mark.django_db
 def test_step_save_step_deleted_concurrently_returns_404(auth_client, recipe, step):
     """recipe_step_save must return 404 if step is deleted after get_object_or_404."""
@@ -504,6 +517,7 @@ def test_step_save_preserves_concurrent_index_change(auth_client, recipe, step):
     assert step.step_text == "Updated text"  # form edit applied
 
 
+# @openspec recipe-page#step-title
 @pytest.mark.django_db
 def test_step_display_shows_title(auth_client, recipe):
     """Step display shows title."""
@@ -522,6 +536,7 @@ def test_step_display_omits_title_element_when_blank(auth_client, recipe, step):
     assert "step-title" not in content
 
 
+# @openspec recipe-page#markup-in-a-step-s-title
 @pytest.mark.django_db
 def test_step_display_escapes_html_in_title(auth_client, recipe):
     """A title carries no markup — unlike step_text, it is escaped outright."""
@@ -565,6 +580,7 @@ def test_step_save_persists_title(auth_client, recipe, step):
     assert step.step_text == "Warm the milk"
 
 
+# @openspec steps#title-cleared
 @pytest.mark.django_db
 def test_step_save_can_clear_title(auth_client, recipe):
     """Step save can clear title."""
@@ -602,6 +618,7 @@ def test_step_create_accepts_a_title(auth_client, recipe):
     assert created.step_title == "RAGÚ"
 
 
+# @openspec recipe-page#step-title
 @pytest.mark.django_db
 def test_step_display_writes_a_colon_after_the_title(auth_client, recipe):
     """The colon is punctuation between title and text, so it sits outside the span."""
@@ -612,6 +629,7 @@ def test_step_display_writes_a_colon_after_the_title(auth_client, recipe):
     assert '<span class="step-title">Bechamel</span>:' in content
 
 
+# @openspec steps#title-cleared
 @pytest.mark.django_db
 def test_step_display_writes_no_colon_without_a_title(auth_client, recipe, step):
     """Step display writes no colon without a title."""

@@ -7,6 +7,7 @@ from django.db import OperationalError
 from django.test import Client
 
 
+# @openspec operations#healthy
 @pytest.mark.django_db
 def test_healthz_returns_200_without_login() -> None:
     """An anonymous GET answers 200 when the database responds."""
@@ -15,6 +16,7 @@ def test_healthz_returns_200_without_login() -> None:
     assert response.content == b"ok"
 
 
+# @openspec operations#healthy
 @pytest.mark.django_db
 def test_healthz_is_never_cached() -> None:
     """Monitors must see the live state, not a cached 200."""
@@ -36,6 +38,7 @@ def test_healthz_rejects_post() -> None:
     assert response.status_code == 405
 
 
+# @openspec operations#database-down
 @pytest.mark.django_db
 def test_healthz_returns_503_and_logs_when_database_fails(caplog: pytest.LogCaptureFixture) -> None:
     """A failing SELECT 1 answers 503 and leaves an error in the log."""

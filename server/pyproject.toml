@@ -79,9 +79,13 @@ packages = ["src/nutrisho", "src/recipes"]
 # --ds rather than DJANGO_SETTINGS_MODULE here: the Makefile exports the dev
 # settings, and the environment wins over this file but not over --ds.
 # Browser tests (`e2e`) need Chromium and the built CSS, so the default run skips
-# them; `make e2e` runs them alone.
-addopts = ["--ds=nutrisho.settings.test", "--fail-on-template-vars", "-m", "not e2e"]
-markers = ["e2e: drives the app in Chromium through pytest-playwright (`make e2e`)"]
+# them; `make e2e` runs them alone. The scenario check (`openspec`) needs Node;
+# `make scenarios` runs it.
+addopts = ["--ds=nutrisho.settings.test", "--fail-on-template-vars", "-m", "not e2e and not openspec"]
+markers = [
+  "e2e: drives the app in Chromium through pytest-playwright (`make e2e`)",
+  "openspec: runs the `openspec` command (`make scenarios`)"
+]
 pythonpath = ["src"]
 testpaths = ["tests"]
 

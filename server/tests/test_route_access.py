@@ -160,12 +160,14 @@ def test_undecorated_view_requires_login() -> None:
     assert response["Location"] == "/accounts/login/?next=/anything/"
 
 
+# @openspec accounts#public-routes
 def test_public_routes_are_exactly_the_allowlist() -> None:
     """Only the listed routes opt out of login; a new public route must be listed."""
     public = {r.route for r in ALL_ROUTES if not getattr(r.callback, "login_required", True)}
     assert public == PUBLIC_ROUTES
 
 
+# @openspec accounts#page-asked-for-while-signed-out
 @pytest.mark.django_db
 @pytest.mark.parametrize("route", PRIVATE_ROUTES, ids=_ids(PRIVATE_ROUTES))
 @pytest.mark.parametrize("method", ["get", "post"])
@@ -176,6 +178,7 @@ def test_anonymous_request_redirects_to_login(route: Route, method: str, path_va
     assert response["Location"].startswith(settings.LOGIN_URL)
 
 
+# @openspec accounts#part-of-a-page-asked-for-while-signed-out
 @pytest.mark.django_db
 @pytest.mark.parametrize("route", PRIVATE_ROUTES, ids=_ids(PRIVATE_ROUTES))
 @pytest.mark.parametrize("method", ["get", "post"])
@@ -187,6 +190,7 @@ def test_anonymous_htmx_request_gets_hx_redirect(route: Route, method: str, path
     assert response.content == b""
 
 
+# @openspec accounts#someone-else-s-recipe
 @pytest.mark.django_db
 @pytest.mark.parametrize("route", RECIPE_ROUTES, ids=_ids(RECIPE_ROUTES))
 def test_other_user_gets_404_on_recipe_route(route: Route, path_values) -> None:
@@ -209,6 +213,7 @@ def test_other_user_gets_404_on_recipe_route(route: Route, path_values) -> None:
     assert _counts() == before
 
 
+# @openspec accounts#admin
 @pytest.mark.django_db
 def test_anonymous_admin_visit_goes_to_admin_login() -> None:
     """Admin views name their own login page, and the middleware honours it."""

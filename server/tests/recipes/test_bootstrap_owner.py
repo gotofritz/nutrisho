@@ -28,6 +28,7 @@ def owner_env(monkeypatch):
     monkeypatch.setenv("DJANGO_SUPERUSER_PASSWORD", STRONG_PASSWORD)
 
 
+# @openspec accounts#from-the-environment
 @pytest.mark.django_db
 def test_creates_superuser_from_env(owner_env):
     """All three variables set: a usable superuser is created."""
@@ -42,6 +43,7 @@ def test_creates_superuser_from_env(owner_env):
     assert "Created" in out.getvalue()
 
 
+# @openspec accounts#run-again
 @pytest.mark.django_db
 def test_existing_user_is_left_alone(owner_env):
     """Re-running is a no-op: the existing account and its password stay."""
@@ -68,6 +70,7 @@ def test_existing_user_needs_no_password(monkeypatch):
     assert "already exists" in out.getvalue()
 
 
+# @openspec accounts#no-terminal
 @pytest.mark.django_db
 @pytest.mark.parametrize("missing", ENV_VARS)
 def test_noinput_missing_variable_fails(owner_env, monkeypatch, missing):
@@ -89,6 +92,7 @@ def test_noinput_blank_variable_counts_as_missing(owner_env, monkeypatch):
         call_command("bootstrap_owner", interactive=False, stdout=StringIO())
 
 
+# @openspec accounts#weak-password
 @pytest.mark.django_db
 @pytest.mark.parametrize("weak", ["fritz", "password", "12345678"])
 def test_weak_password_is_rejected(owner_env, monkeypatch, weak):
@@ -112,6 +116,7 @@ def test_invalid_email_is_rejected(owner_env, monkeypatch):
     assert not User.objects.exists()
 
 
+# @openspec accounts#asked-for
 @pytest.mark.django_db
 def test_interactive_prompts_for_missing_values(monkeypatch):
     """Interactive runs prompt for whatever the environment does not supply."""
@@ -157,6 +162,7 @@ def test_makefile_has_no_hard_coded_credentials():
     assert "fritz" not in text
 
 
+# @openspec accounts#no-terminal
 @pytest.mark.django_db
 def test_interactive_without_terminal_fails_cleanly(monkeypatch):
     """A prompt with closed stdin reports the missing variable, not EOFError."""

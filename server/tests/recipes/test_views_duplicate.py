@@ -57,6 +57,7 @@ def test_duplicate_creates_new_recipe(auth_client, recipe):
     assert Recipe.objects.count() == 2
 
 
+# @openspec recipe-duplication#name
 @pytest.mark.django_db
 def test_duplicate_name_has_copy_suffix(auth_client, recipe):
     """Duplicate name has copy suffix."""
@@ -65,6 +66,7 @@ def test_duplicate_name_has_copy_suffix(auth_client, recipe):
     assert copy.recipe_name == "Original Recipe Copy"
 
 
+# @openspec recipe-duplication#name
 @pytest.mark.django_db
 def test_duplicate_name_avoids_collision(auth_client, recipe, user):
     """Duplicate name avoids collision."""
@@ -118,6 +120,7 @@ def test_duplicate_copies_ingredients_in_groups(auth_client, recipe_with_content
     assert IngredientInRecipe.objects.filter(ingredient_group=group).count() == 1
 
 
+# @openspec recipe-duplication#everything-copied
 @pytest.mark.django_db
 def test_duplicate_copies_tags(auth_client, recipe):
     """Duplicate copies tags."""
@@ -151,6 +154,7 @@ def test_duplicate_htmx_returns_hx_redirect(auth_client, recipe):
     assert response["HX-Redirect"] == copy.get_absolute_url() + "?edit=1"
 
 
+# @openspec recipe-duplication#long-name
 @pytest.mark.django_db
 def test_duplicate_200_char_name_does_not_exceed_max_length(auth_client, user):
     """Duplicating a 200-character name must produce a name ≤200 chars."""

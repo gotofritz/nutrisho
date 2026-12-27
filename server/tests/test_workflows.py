@@ -180,6 +180,18 @@ def test_every_job_waits_for_the_changes_job(path: Path):
             assert before != name
 
 
+def test_the_specs_are_checked_on_every_change():
+    """Both parts' tests name scenarios, so a change to either runs the check, and it is required."""
+    path = ROOT / ".github/workflows/specs.yml"
+    (job,) = load(path)["jobs"].values()
+
+    assert set(triggers(path)) == {"push", "pull_request"}
+    assert not {"paths", "paths-ignore"} & set(triggers(path)["pull_request"] or {})
+    assert "if" not in job
+    assert "make scenarios" in run_lines(load(path))
+    assert '"specs",' in (ROOT / "infra" / "main.tf").read_text()
+
+
 def changes_step(path: Path) -> dict[str, Any]:
     """The step of a workflow's `changes` job that decides whether the checks run."""
     (step,) = [s for s in load(path)["jobs"]["changes"]["steps"] if s.get("id") == "diff"]

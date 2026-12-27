@@ -78,6 +78,7 @@ def test_recipe_nav_single_recipe_wraps_to_self(auth_client, recipe):
     assert nav["next_id"] == recipe.pk
 
 
+# @openspec recipe-page#at-the-end
 @pytest.mark.django_db
 def test_recipe_nav_wraps_at_boundaries(auth_client, two_recipes):
     """Recipe nav wraps at boundaries."""

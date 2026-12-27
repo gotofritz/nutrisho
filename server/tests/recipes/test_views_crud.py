@@ -67,6 +67,7 @@ def test_recipe_new_form_cuisine_is_charfield(auth_client):
     assert isinstance(response.context["form"].fields["cuisine_name"], CharField)
 
 
+# @openspec recipe-editing#created
 @pytest.mark.django_db
 def test_recipe_new_post_valid_creates_recipe_and_redirects(auth_client, user):
     """Recipe new post valid creates recipe and redirects."""
@@ -77,6 +78,7 @@ def test_recipe_new_post_valid_creates_recipe_and_redirects(auth_client, user):
     assert Recipe.objects.filter(recipe_name="Brand New Recipe").exists()
 
 
+# @openspec recipe-editing#created
 @pytest.mark.django_db
 def test_recipe_new_post_saves_metadata(auth_client, user):
     """Recipe new post saves metadata."""
@@ -121,6 +123,7 @@ def test_recipe_new_post_reuses_existing_cuisine(auth_client, user, cuisine):
     assert Cuisine.objects.filter(cuisine__iexact="Italian").count() == 1
 
 
+# @openspec recipe-editing#something-missing
 @pytest.mark.django_db
 def test_recipe_new_post_invalid_returns_200_with_errors(auth_client, user):
     """Recipe new post invalid returns 200 with errors."""
@@ -130,6 +133,7 @@ def test_recipe_new_post_invalid_returns_200_with_errors(auth_client, user):
     assert response.context["form"].errors
 
 
+# @openspec recipe-editing#something-missing
 @pytest.mark.django_db
 def test_recipe_new_post_without_servings_returns_error(auth_client, user):
     """Servings is mandatory: POST /recipes/new/ without it re-renders with a field error."""
@@ -150,6 +154,7 @@ def test_recipe_metadata_post_without_servings_returns_error(auth_client, recipe
     assert "servings" in response.context["form"].errors
 
 
+# @openspec recipe-editing#name-taken
 @pytest.mark.django_db
 def test_recipe_new_post_duplicate_name_returns_error(auth_client, recipe):
     """Recipe new post duplicate name returns error."""
@@ -224,6 +229,7 @@ def test_recipe_metadata_get_has_form(auth_client, recipe):
     assert "form" in response.context
 
 
+# @openspec recipe-editing#details-form
 @pytest.mark.django_db
 def test_recipe_metadata_post_saves_and_redirects(auth_client, recipe):
     """Recipe metadata post saves and redirects."""
@@ -541,6 +547,7 @@ def test_recipe_metadata_integrity_error_does_not_leave_orphan_cuisine(auth_clie
 # --- Owner-scoped uniqueness ---
 
 
+# @openspec accounts#same-name-two-owners
 @pytest.mark.django_db
 def test_two_owners_can_share_recipe_name(db):
     """Different owners must be able to create a recipe with the same name."""

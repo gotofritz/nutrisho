@@ -88,6 +88,7 @@ def test_manager_has_search_input(auth_client):
     assert 'name="q"' in html
 
 
+# @openspec ingredient-tool#actions
 @pytest.mark.django_db
 @pytest.mark.parametrize("action", ["edit", "delete", "merge", "alias"])
 def test_manager_action_buttons_start_disabled(auth_client, action):
@@ -137,6 +138,7 @@ def test_search_filters_by_query(auth_client, make_ingredient):
     assert "aubergine" not in html
 
 
+# @openspec ingredient-tool#search
 @pytest.mark.django_db
 def test_search_header_reports_found_and_selected_counts(auth_client, make_ingredient):
     """Search header reports found and selected counts."""
@@ -186,6 +188,7 @@ def test_matches_requires_login(client):
     assert "/accounts/login/" in response["Location"]
 
 
+# @openspec ingredient-tool#recipes-using-them
 @pytest.mark.django_db
 def test_matches_lists_recipes_using_the_selected_ingredients(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -273,6 +276,7 @@ def test_matches_rows_link_to_the_recipe_preview(
     assert 'type="button"' in match.group(0)
 
 
+# @openspec ingredient-tool#recipes-using-them
 @pytest.mark.django_db
 def test_matches_excludes_another_owners_recipes(
     auth_client, other_user, make_ingredient, make_recipe, add_ingredient
@@ -414,6 +418,7 @@ def test_matches_out_of_band_count_respects_the_active_query(auth_client, make_i
     assert "1 found / 1 selected" in html.content.decode()
 
 
+# @openspec ingredient-tool#actions
 @pytest.mark.django_db
 @pytest.mark.parametrize("url", [EDIT_URL, DELETE_URL])
 def test_edit_and_delete_reject_an_empty_selection(auth_client, url):
@@ -423,6 +428,7 @@ def test_edit_and_delete_reject_an_empty_selection(auth_client, url):
     assert "at least 1 ingredient" in response.content.decode()
 
 
+# @openspec ingredient-tool#actions
 @pytest.mark.django_db
 @pytest.mark.parametrize("selected", [0, 1])
 def test_merge_rejects_fewer_than_two_selected(auth_client, make_ingredient, selected):
@@ -548,6 +554,7 @@ def test_save_rejects_get(auth_client, make_ingredient):
     assert auth_client.get(save_url(onion.pk)).status_code == 405
 
 
+# @openspec ingredient-tool#saved
 @pytest.mark.django_db
 def test_save_persists_the_rename_and_closes_the_lone_panel(auth_client, make_ingredient):
     """One panel is the whole workspace, so re-rendering it looks like a no-op."""
@@ -575,6 +582,7 @@ def test_save_closes_the_workspace_even_without_a_carried_selection(auth_client,
     assert response["HX-Retarget"] == "#columns"
 
 
+# @openspec ingredient-tool#several-at-once
 @pytest.mark.django_db
 def test_save_keeps_the_other_panels_open_when_several_are_being_edited(
     auth_client, make_ingredient
@@ -683,6 +691,7 @@ def test_delete_confirm_offers_no_replacement_picker_when_nothing_uses_them(
     assert 'name="replacement_id"' not in html
 
 
+# @openspec ingredient-tool#used
 @pytest.mark.django_db
 def test_delete_confirm_shows_affected_count_and_replacement_picker_when_used(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -744,6 +753,7 @@ def test_delete_post_with_a_replacement_repoints_and_deletes(
     assert not Ingredient.objects.filter(pk=onion.pk).exists()
 
 
+# @openspec ingredient-tool#no-replacement
 @pytest.mark.django_db
 def test_delete_post_without_a_replacement_is_blocked_and_deletes_nothing(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -1178,6 +1188,7 @@ def test_matches_response_dashes_the_header_when_some_are_selected(auth_client, 
     assert not has_bare_attr(box, "checked")
 
 
+# @openspec ingredient-tool#one-recipe
 @pytest.mark.django_db
 def test_selection_change_clears_a_stale_preview(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -1192,6 +1203,7 @@ def test_selection_change_clears_a_stale_preview(
     assert "preview-title" not in html.split('id="col-preview"')[1]
 
 
+# @openspec ingredient-tool#one-recipe
 @pytest.mark.django_db
 def test_a_single_match_loads_itself_into_the_preview(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -1362,6 +1374,7 @@ def test_edit_panel_offers_the_plural_name_override(auth_client, make_ingredient
     assert 'name="plural_name"' in html
 
 
+# @openspec ingredient-tool#saved
 @pytest.mark.django_db
 def test_saving_a_plural_override_changes_what_the_recipe_page_shows(
     auth_client, user, make_ingredient, make_recipe, add_ingredient
@@ -1412,6 +1425,7 @@ def test_merge_plural_button_disabled_again_at_three(auth_client, make_ingredien
     assert has_bare_attr(tag(html, "action-merge-plural"), "disabled")
 
 
+# @openspec ingredient-tool#which-is-which
 @pytest.mark.django_db
 def test_merge_plural_panel_preselects_the_singular_from_the_rule(auth_client, make_ingredient):
     """`apple` pluralises to `apples`, so `apple` is the one to keep."""
@@ -1435,6 +1449,7 @@ def test_merge_plural_guards_against_a_lone_selection(auth_client, make_ingredie
     assert "exactly 2" in response.content.decode()
 
 
+# @openspec ingredient-tool#three
 @pytest.mark.django_db
 def test_merge_plural_guards_against_three(auth_client, make_ingredient):
     """Merge plural guards against three."""

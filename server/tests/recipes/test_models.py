@@ -132,6 +132,7 @@ def test_ingredient_plural_derives_from_the_rule_when_not_overridden():
     assert Ingredient.objects.create(ingredient_name="onion").plural == "onions"
 
 
+# @openspec plurals#its-own-plural
 @pytest.mark.django_db
 def test_ingredient_plural_name_override_wins_verbatim():
     """Ingredient plural name override wins verbatim."""
@@ -139,6 +140,7 @@ def test_ingredient_plural_name_override_wins_verbatim():
     assert ingredient.plural == "avocados"
 
 
+# @openspec plurals#its-own-plural
 @pytest.mark.django_db
 def test_ingredient_plural_name_equal_to_singular_makes_it_invariant():
     """Setting the override to the singular is how a mass noun opts out."""

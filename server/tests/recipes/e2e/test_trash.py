@@ -10,6 +10,7 @@ from recipes.models import Recipe
 pytestmark = pytest.mark.e2e
 
 
+# @openspec recipe-trash#undo
 def test_delete_then_undo_brings_the_recipe_back(signed_in: Page, user, make_recipe):
     """Delete goes on to the next recipe with an Undo toast; Undo reopens the deleted one."""
     soup = make_recipe(owner=user, name="Soup")

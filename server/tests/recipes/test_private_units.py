@@ -39,6 +39,7 @@ def test_seeded_units_are_global():
     assert Unit.objects.get(name="tbsp").owner is None
 
 
+# @openspec vocabularies#two-users
 @pytest.mark.django_db
 def test_two_users_may_each_have_a_private_unit_with_the_same_name(private_unit, user, other_user):
     """Private names only clash within one owner."""
@@ -63,6 +64,7 @@ def test_a_private_unit_has_no_dimension(private_unit, user):
     assert unit.dimension == ""
 
 
+# @openspec units#shared-unit
 @pytest.mark.django_db
 def test_a_global_unit_needs_a_dimension():
     """Making a unit global is when staff say what it measures."""
@@ -106,6 +108,7 @@ def test_an_alias_may_share_a_name_with_a_private_unit(private_unit, user):
     UnitAlias(alias_name="tbso", unit=Unit.objects.get(name="tbsp")).full_clean()
 
 
+# @openspec vocabularies#user-deleted
 @pytest.mark.django_db
 def test_deleting_a_user_deletes_their_private_units(private_unit, other_user):
     """Private units go with their owner."""
@@ -172,6 +175,7 @@ def test_find_unit_sees_the_users_own_units_and_never_anyone_elses(private_unit,
     assert find_unit("punnet", owner=None) is None
 
 
+# @openspec vocabularies#known-name-typed
 @pytest.mark.django_db
 def test_find_unit_prefers_the_global_unit(private_unit, user):
     """Once staff have a unit of that name, it is the one everyone means."""
@@ -246,6 +250,7 @@ def _save(client, recipe, row, unit: str):
     )
 
 
+# @openspec vocabularies#unknown-name-typed
 @pytest.mark.django_db
 def test_editor_makes_an_unknown_unit_the_owners_own(auth_client, user, garlic_row):
     """Saving `punnet` stores a new private unit on the row, with no error."""
@@ -279,6 +284,7 @@ def test_editor_refusal_of_a_size_word_writes_nothing(auth_client, garlic_row):
     assert Unit.objects.count() == before
 
 
+# @openspec units#suggestions
 @pytest.mark.django_db
 def test_editor_suggests_the_owners_units_only(
     auth_client, user, other_user, private_unit, garlic_row
@@ -292,6 +298,7 @@ def test_editor_suggests_the_owners_units_only(
     assert '<option value="bale">' not in content
 
 
+# @openspec vocabularies#another-user-s
 @pytest.mark.django_db
 def test_another_users_unit_is_not_used_by_the_editor(
     auth_client, user, other_user, private_unit, garlic_row
@@ -317,6 +324,7 @@ def _import(owner, items: list[dict]):
     return import_recipes(owner=owner, batch=parse_document(json.loads(json.dumps(document))))
 
 
+# @openspec import-export#known-names
 @pytest.mark.django_db
 def test_import_makes_an_unknown_unit_the_importers_own(user):
     """A unit the server lacks becomes the importer's, not legacy text."""

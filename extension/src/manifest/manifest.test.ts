@@ -59,6 +59,7 @@ describe("manifest permissions", () => {
     ]);
   });
 
+  // @openspec clipper-settings#never-every-site
   it("never asks for every site", () => {
     for (const target of ["firefox", "chrome"]) {
       const extras = manifestExtras(target);
@@ -84,6 +85,7 @@ describe("manifest identity", () => {
   // AMO requires the declaration (M15). A saved draft carries the page's
   // text and its address to the user's own server, and the model gets a
   // group's lines or the steps, so neither is optional to the clipper.
+  // @openspec clipper-settings#what-leaves-the-browser
   it("declares that the page's text and address leave the browser", () => {
     expect(
       manifestExtras("firefox").browser_specific_settings?.gecko

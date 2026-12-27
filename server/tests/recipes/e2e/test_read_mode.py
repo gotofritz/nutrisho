@@ -18,6 +18,7 @@ def recipe(make_recipe, user, add_step, add_ingredient, make_ingredient) -> Reci
     return recipe
 
 
+# @openspec recipe-page#tap-while-reading
 def test_a_tap_while_reading_opens_no_editor(signed_in: Page, recipe):
     """A tap on a line, as when scrolling on a tablet, leaves the recipe as it is."""
     signed_in.goto(f"/recipes/{recipe.pk}/")
@@ -29,6 +30,7 @@ def test_a_tap_while_reading_opens_no_editor(signed_in: Page, recipe):
     expect(signed_in.locator(".is-editing")).to_have_count(0)
 
 
+# @openspec recipe-page#switch
 def test_edit_recipe_switches_to_editing_and_back(signed_in: Page, recipe):
     """The margin's toggle is the way into edit mode and out of it."""
     signed_in.goto(f"/recipes/{recipe.pk}/")
@@ -42,6 +44,7 @@ def test_edit_recipe_switches_to_editing_and_back(signed_in: Page, recipe):
     expect(signed_in.get_by_role("button", name="Toast the rice.", exact=True)).to_have_count(0)
 
 
+# @openspec recipe-editing#open-and-cancel
 def test_the_keyboard_opens_an_editor_and_escape_cancels_it(signed_in: Page, recipe):
     """Enter on a line opens its editor; Escape puts the line back and focus on it."""
     signed_in.goto(f"/recipes/{recipe.pk}/?edit=1")
@@ -60,6 +63,7 @@ def test_the_keyboard_opens_an_editor_and_escape_cancels_it(signed_in: Page, rec
     assert Step.objects.get(recipe=recipe).step_title == ""
 
 
+# @openspec recipe-editing#escape-in-a-draft
 def test_escape_drops_an_unsaved_draft(signed_in: Page, recipe):
     """A new step's draft goes on Escape too, without a request."""
     signed_in.goto(f"/recipes/{recipe.pk}/?edit=1")
@@ -73,6 +77,7 @@ def test_escape_drops_an_unsaved_draft(signed_in: Page, recipe):
     assert Step.objects.filter(recipe=recipe).count() == 1
 
 
+# @openspec recipe-page#on-a-phone
 @pytest.mark.parametrize("mode", ["", "?edit=1"])
 def test_a_phone_gets_a_plain_list_with_the_ingredients_first(signed_in: Page, recipe, mode: str):
     """On a phone: no sideways scroll, no Lobster title, ingredients above the steps."""

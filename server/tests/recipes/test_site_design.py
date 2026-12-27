@@ -84,6 +84,7 @@ def test_boosted_recipe_page_carries_the_site_header(auth_client: Client, recipe
     assert 'action="/accounts/logout/"' in _site_nav(html)
 
 
+# @openspec site-pages#links
 @pytest.mark.django_db
 def test_header_holds_only_the_everyday_links(auth_client: Client, user: User):
     """Recipes, New recipe, Config and Log out; everything else moved to Config so it fits."""
@@ -96,6 +97,7 @@ def test_header_holds_only_the_everyday_links(auth_client: Client, user: User):
 _TOOLS = ("recipes:trash", "recipes:import", "recipes:ingredient_manage", "recipes:cuisine_manage")
 
 
+# @openspec site-pages#tools
 @pytest.mark.django_db
 def test_config_page_links_the_tools(auth_client: Client, user: User):
     """Config lists Trash and Import & export; Ingredients and Cuisines for staff only."""
@@ -114,6 +116,7 @@ def test_config_link_marks_the_config_page(auth_client: Client):
     assert f'<a href="{reverse("recipes:config")}" aria-current="page"' in nav
 
 
+# @openspec site-pages#links
 @pytest.mark.django_db
 def test_header_marks_the_current_page(auth_client: Client):
     """The link to the page you are on says so to assistive tech."""
@@ -122,6 +125,7 @@ def test_header_marks_the_current_page(auth_client: Client):
     assert re.search(r'<a href="/recipes/" aria-current="page"', nav)
 
 
+# @openspec site-pages#login-page
 @pytest.mark.django_db
 def test_login_page_has_no_site_header(client: Client):
     """Signed out, there is nowhere to navigate to."""
@@ -131,6 +135,7 @@ def test_login_page_has_no_site_header(client: Client):
 # --- the contents page ---------------------------------------------------------
 
 
+# @openspec site-pages#entry
 @pytest.mark.django_db
 def test_contents_line_shows_cuisine_servings_and_blurb(auth_client: Client, user: User):
     """Each entry names its cuisine and servings, with the blurb beneath."""
@@ -155,6 +160,7 @@ def test_contents_line_without_a_cuisine_shows_servings_only(auth_client: Client
     assert re.search(r'class="contents-meta">\s*serves 2\s*<', html)
 
 
+# @openspec site-pages#second-page
 @pytest.mark.django_db
 def test_contents_numbering_continues_on_later_pages(auth_client: Client, user: User):
     """Page two starts at XXI, not at I again."""
@@ -269,6 +275,7 @@ def test_margin_toggles_say_whether_their_panel_is_open(auth_client: Client, rec
     assert "aria-expanded" in Path(finders.find("js/app.js")).read_text()
 
 
+# @openspec site-pages#repeated-controls
 @pytest.mark.django_db
 def test_row_checkboxes_and_move_buttons_name_their_row(
     auth_client: Client, recipe: Recipe, add_step, add_ingredient, make_ingredient
@@ -293,6 +300,7 @@ def test_row_checkboxes_and_move_buttons_name_their_row(
         assert label in html, label
 
 
+# @openspec site-pages#buttons
 def test_move_buttons_are_at_least_24px():
     """WCAG 2.5.8: the ↑/↓ targets are 24 by 24 pixels, however faint they look."""
     css = Path(finders.find("css/style.css")).read_text()

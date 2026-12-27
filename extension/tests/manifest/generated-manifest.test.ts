@@ -50,6 +50,7 @@ describe.each(["firefox", "chrome"])("the %s build", (browser) => {
     expect(manifest.description).toBe(pkg.description);
   });
 
+  // @openspec clipper-settings#installed
   it("asks for no host at install", () => {
     expect(built[browser]!.host_permissions ?? []).toEqual([]);
   });
@@ -68,6 +69,7 @@ describe.each(["firefox", "chrome"])("the %s build", (browser) => {
 
   // A declared content script needs match patterns, and those are
   // install-time host permissions the ceiling does not allow.
+  // @openspec clipper-capture#not-asked
   it("declares no content script", () => {
     expect(built[browser]!.content_scripts).toBeUndefined();
   });
@@ -111,6 +113,7 @@ describe.each(["firefox", "chrome"])("the %s build", (browser) => {
   });
 });
 
+// @openspec clipper-settings#never-every-site
 it("ships exactly the permission ceiling on Firefox", () => {
   expect(built.firefox!.permissions).toEqual([
     "activeTab",

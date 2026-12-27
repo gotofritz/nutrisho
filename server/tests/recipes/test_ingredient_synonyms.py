@@ -79,6 +79,7 @@ def test_skips_a_name_that_already_resolves(make_ingredient):
     assert _planned(plan) == [("garbanzo", "chickpea", 0, "")]
 
 
+# @openspec ingredient-tool#used-elsewhere
 @pytest.mark.django_db
 def test_leaves_a_name_aliased_to_another_ingredient_alone_and_says_so(make_ingredient):
     """Staff chose otherwise for that name; the list does not overrule them."""
@@ -109,6 +110,7 @@ def test_applying_adds_the_aliases_and_repoints_the_merged_rows(
     assert not Ingredient.objects.filter(pk=private.pk).exists()
 
 
+# @openspec ingredient-tool#applied
 @pytest.mark.django_db
 def test_applying_is_one_change_that_undo_takes_back(user, make_ingredient):
     """The clean-up tool's Undo reverses the whole run."""
@@ -157,6 +159,7 @@ def owner(db):
     return User.objects.create_superuser(username="owner", password="x")
 
 
+# @openspec ingredient-tool#dry-run
 @pytest.mark.django_db
 def test_the_command_lists_the_plan_and_writes_nothing_by_default(owner, make_ingredient):
     """A dry run, as `normalise_units` is."""
@@ -168,6 +171,7 @@ def test_the_command_lists_the_plan_and_writes_nothing_by_default(owner, make_in
     assert not IngredientAlias.objects.exists()
 
 
+# @openspec ingredient-tool#applied
 @pytest.mark.django_db
 def test_the_command_applies_the_plan_as_the_owner(owner, user, make_ingredient):
     """`--apply` writes it, journalled as the first superuser, so Undo can take it back."""

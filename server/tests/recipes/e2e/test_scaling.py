@@ -10,6 +10,7 @@ from recipes.models import IngredientInRecipe
 pytestmark = pytest.mark.e2e
 
 
+# @openspec scaling#nothing-written
 def test_showing_other_servings_scales_the_page_and_saves_nothing(
     signed_in: Page, user, make_recipe, add_ingredient, make_ingredient
 ):

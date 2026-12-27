@@ -89,6 +89,7 @@ def test_ingredient_edit_cancel_button_points_to_display(auth_client, recipe, ii
     assert display_url in response.content.decode()
 
 
+# @openspec recipe-editing#saved
 @pytest.mark.django_db
 def test_ingredient_save_post_valid_saves_and_returns_display(auth_client, recipe, iir):
     """Ingredient save post valid saves and returns display."""
@@ -198,6 +199,7 @@ def test_group_save_post_valid_saves_and_returns_display(auth_client, recipe, gr
     assert "<form" not in response.content.decode()
 
 
+# @openspec recipe-ingredients#name-removed
 @pytest.mark.django_db
 def test_group_save_blank_name_ok_when_only_group(auth_client, recipe, group):
     """Group save blank name ok when only group."""
@@ -211,6 +213,7 @@ def test_group_save_blank_name_ok_when_only_group(auth_client, recipe, group):
     assert not group.group_name
 
 
+# @openspec recipe-ingredients#name-removed
 @pytest.mark.django_db
 def test_group_save_blank_name_rejected_when_multiple_groups(auth_client, recipe, group):
     """Group save blank name rejected when multiple groups."""
@@ -244,6 +247,7 @@ def test_group_delete_removes_group(auth_client, recipe, group):
     assert not IngredientGroup.objects.filter(pk=group_id).exists()
 
 
+# @openspec recipe-editing#nothing-stored-yet
 @pytest.mark.django_db
 def test_group_add_does_not_create_group(auth_client, recipe):
     """Add only renders a blank form; the group is created on Save (create)."""
@@ -327,6 +331,7 @@ def test_group_create_first_group_may_be_nameless(auth_client, recipe):
     assert IngredientGroup.objects.filter(recipe=recipe).count() == 1
 
 
+# @openspec recipe-ingredients#second-group-without-a-name
 @pytest.mark.django_db
 def test_group_create_second_group_requires_name(auth_client, recipe, group):
     """Group create second group requires name."""
@@ -360,6 +365,7 @@ def test_ingredient_edit_field_order_quantity_unit_name(auth_client, recipe, iir
     assert qty_pos < unit_pos < name_pos
 
 
+# @openspec recipe-ingredients#renamed
 @pytest.mark.django_db
 def test_ingredient_save_changes_ingredient_name(auth_client, recipe, iir):
     """Ingredient save changes ingredient name."""
@@ -376,6 +382,7 @@ def test_ingredient_save_changes_ingredient_name(auth_client, recipe, iir):
     assert response.status_code == 200
     iir.refresh_from_db()
     assert iir.ingredient.ingredient_name == "garlic"
+    assert Ingredient.objects.filter(ingredient_name="onion").exists()
 
 
 @pytest.mark.django_db
@@ -440,6 +447,7 @@ def test_ingredient_create_reuses_existing_ingredient_ignoring_case(
     )
 
 
+# @openspec recipe-editing#nothing-stored-yet
 @pytest.mark.django_db
 def test_ingredient_add_does_not_create_row(auth_client, recipe, group):
     """Add only renders a blank form; the row is created on Save (create)."""
@@ -451,6 +459,7 @@ def test_ingredient_add_does_not_create_row(auth_client, recipe, group):
     assert f"/recipes/{recipe.pk}/groups/{group.pk}/ingredients/create/" in content
 
 
+# @openspec recipe-ingredients#added
 @pytest.mark.django_db
 def test_ingredient_create_targets_specified_group(auth_client, recipe, group, second_group):
     """Ingredient create targets specified group."""
@@ -483,6 +492,7 @@ def test_ingredient_create_valid_returns_display(auth_client, recipe, group):
     assert "carrot" in response.content.decode()
 
 
+# @openspec recipe-ingredients#added
 @pytest.mark.django_db
 def test_ingredient_create_inserts_at_posted_position(auth_client, recipe, group, iir):
     """Draft saved with a position lands there; existing rows shift up."""
@@ -516,6 +526,7 @@ def test_ingredient_add_form_sends_position(auth_client, recipe, group):
     assert "data-position-row=" in content
 
 
+# @openspec recipe-editing#saved-out-of-order
 @pytest.mark.django_db
 def test_ingredient_create_reverse_order_drafts_keep_dom_order(auth_client, recipe, group, iir):
     """Two drafts (DOM positions 1 and 2) saved in reverse order keep their slots."""
@@ -560,6 +571,7 @@ def test_ingredient_create_invalid_creates_nothing_returns_form(auth_client, rec
     assert "<form" in response.content.decode()
 
 
+# @openspec recipe-page#ingredient-line
 @pytest.mark.django_db
 def test_ingredient_display_comma_when_both_name_and_preparation(auth_client, recipe, group):
     """Ingredient display comma when both name and preparation."""
@@ -595,6 +607,7 @@ def test_ingredient_display_no_comma_when_preparation_empty(auth_client, recipe,
     assert "," not in content[name_pos:prep_pos]
 
 
+# @openspec recipe-page#ingredient-line
 @pytest.mark.django_db
 def test_ingredient_display_shows_note_in_parentheses(auth_client, recipe, group):
     """Ingredient display shows note in parentheses."""
@@ -610,6 +623,7 @@ def test_ingredient_display_shows_note_in_parentheses(auth_client, recipe, group
     assert "(from the garden)" in content
 
 
+# @openspec recipe-page#ingredient-line
 @pytest.mark.django_db
 def test_ingredient_display_note_after_preparation(auth_client, recipe, group):
     """Ingredient display note after preparation."""
@@ -690,6 +704,7 @@ def three_iirs(group):
     return i0, i1, i2
 
 
+# @openspec recipe-ingredients#groups#moved
 @pytest.mark.django_db
 def test_group_move_up_swaps_indexes(auth_client, recipe, three_groups):
     """Group move up swaps indexes."""
@@ -701,6 +716,7 @@ def test_group_move_up_swaps_indexes(auth_client, recipe, three_groups):
     assert g0.index_in_sequence == 1
 
 
+# @openspec recipe-ingredients#groups#moved
 @pytest.mark.django_db
 def test_group_move_down_swaps_indexes(auth_client, recipe, three_groups):
     """Group move down swaps indexes."""
@@ -743,6 +759,7 @@ def test_group_move_returns_groups_list(auth_client, recipe, three_groups):
     assert "C" in content
 
 
+# @openspec recipe-ingredients#ingredient-lines#moved
 @pytest.mark.django_db
 def test_ingredient_move_up_swaps_indexes(auth_client, recipe, group, three_iirs):
     """Ingredient move up swaps indexes."""
@@ -754,6 +771,7 @@ def test_ingredient_move_up_swaps_indexes(auth_client, recipe, group, three_iirs
     assert i0.index_in_sequence == 1
 
 
+# @openspec recipe-ingredients#ingredient-lines#moved
 @pytest.mark.django_db
 def test_ingredient_move_down_swaps_indexes(auth_client, recipe, group, three_iirs):
     """Ingredient move down swaps indexes."""
@@ -814,6 +832,7 @@ def iir2(group):
     )
 
 
+# @openspec recipe-ingredients#to-another-group
 @pytest.mark.django_db
 def test_ingredient_reassign_moves_to_existing_group(auth_client, recipe, group, group2, iir, iir2):
     """Ingredient reassign moves to existing group."""
@@ -828,6 +847,7 @@ def test_ingredient_reassign_moves_to_existing_group(auth_client, recipe, group,
     assert iir2.ingredient_group_id == group2.pk
 
 
+# @openspec recipe-ingredients#to-a-new-group
 @pytest.mark.django_db
 def test_ingredient_reassign_creates_new_group(auth_client, recipe, group, iir, iir2):
     """Ingredient reassign creates new group."""
@@ -841,6 +861,7 @@ def test_ingredient_reassign_creates_new_group(auth_client, recipe, group, iir, 
     assert iir.ingredient_group_id == new_group.pk
 
 
+# @openspec recipe-ingredients#to-a-new-group
 @pytest.mark.django_db
 def test_ingredient_reassign_new_group_requires_name(auth_client, recipe, group, iir, iir2):
     """target_group=new with a blank name must not create a nameless group."""
@@ -869,6 +890,7 @@ def test_ingredient_reassign_same_group_is_noop(auth_client, recipe, group, iir,
     assert iir2.index_in_sequence == 1
 
 
+# @openspec recipe-ingredients#to-another-group
 @pytest.mark.django_db
 def test_ingredient_reassign_preserves_visual_order_across_groups(
     auth_client, recipe, group, group2, iir, iir2
@@ -1550,6 +1572,7 @@ def test_ingredient_move_up_group_changed_retargets_groups_list(
     assert response.get("HX-Reswap") == "innerHTML"
 
 
+# @openspec recipe-editing#row-gone
 @pytest.mark.django_db
 def test_ingredient_save_iir_deleted_concurrently_returns_404(auth_client, recipe, iir):
     """recipe_ingredient_save must return 404 if IIR is deleted after get_object_or_404."""
@@ -1659,6 +1682,7 @@ def _add_iir(group, name, index=0):
     )
 
 
+# @openspec recipe-ingredients#emptied
 @pytest.mark.django_db
 def test_deleting_the_last_ingredient_removes_the_now_empty_group(auth_client, recipe, group):
     """Deleting the last ingredient removes the now empty group."""
@@ -1670,6 +1694,7 @@ def test_deleting_the_last_ingredient_removes_the_now_empty_group(auth_client, r
     assert IngredientGroup.objects.filter(pk=group.pk).exists()
 
 
+# @openspec recipe-ingredients#only-group
 @pytest.mark.django_db
 def test_emptying_a_recipes_only_group_keeps_it(auth_client, recipe, group):
     """The + Add ingredient button lives inside a group block, so the last group stays."""
@@ -1687,6 +1712,7 @@ def test_deleting_one_of_several_ingredients_keeps_the_group(auth_client, recipe
     assert IngredientGroup.objects.filter(pk=group.pk).exists()
 
 
+# @openspec recipe-ingredients#emptied
 @pytest.mark.django_db
 def test_pruned_group_is_removed_from_the_page(auth_client, recipe, group):
     """Pruned group is removed from the page."""
@@ -1726,6 +1752,7 @@ def test_pruning_a_group_refreshes_the_reassign_select(auth_client, recipe, grou
     assert f'<option value="{second.pk}"' not in html
 
 
+# @openspec recipe-ingredients#emptied
 @pytest.mark.django_db
 def test_reassigning_every_ingredient_out_of_a_group_removes_it(auth_client, recipe, group):
     """Reassigning every ingredient out of a group removes it."""
@@ -1744,6 +1771,7 @@ def _group_edit_html(client, recipe, group) -> str:
     return client.get(f"/recipes/{recipe.pk}/groups/{group.pk}/edit/").content.decode()
 
 
+# @openspec recipe-ingredients#asked
 @pytest.mark.django_db
 def test_group_delete_button_confirms_how_many_ingredients_go(auth_client, recipe, group):
     """Deleting a group cascades to its rows, so the button says how many go."""
@@ -1774,6 +1802,7 @@ def test_group_delete_confirm_names_an_unnamed_group(auth_client, recipe):
     assert 'hx-confirm="Delete this group and its 1 ingredient?' in html
 
 
+# @openspec recipe-ingredients#asked
 @pytest.mark.django_db
 def test_empty_group_delete_button_does_not_confirm(auth_client, recipe, group):
     """Nothing is lost deleting an empty group, so there is nothing to confirm."""
@@ -1783,6 +1812,7 @@ def test_empty_group_delete_button_does_not_confirm(auth_client, recipe, group):
     assert "hx-confirm" not in html
 
 
+# @openspec recipe-ingredients#last-group
 @pytest.mark.django_db
 def test_last_group_has_no_delete_button(auth_client, recipe, group):
     """A recipe's last group is kept, so its form offers no Delete."""
@@ -1790,6 +1820,7 @@ def test_last_group_has_no_delete_button(auth_client, recipe, group):
     assert f"/groups/{group.pk}/delete/" not in html
 
 
+# @openspec recipe-ingredients#last-group
 @pytest.mark.django_db
 def test_group_delete_keeps_the_last_group_and_its_ingredients(auth_client, recipe, group):
     """A stale page that still shows Delete cannot remove the last group."""

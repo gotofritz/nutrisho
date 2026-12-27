@@ -71,6 +71,7 @@ def test_alias_needs_exactly_one_selected(staff_client, aubergine, make_ingredie
     assert "exactly 1 ingredient" in response.content.decode()
 
 
+# @openspec ingredient-tool#added
 @pytest.mark.django_db
 def test_adding_an_alias_persists_and_lists_it(staff_client, aubergine, user):
     """POST adds the alias and re-renders the panel with it."""
@@ -98,6 +99,7 @@ def test_adding_an_alias_that_exists_as_a_row_reports_the_merge(
     assert not Ingredient.objects.filter(pk=eggplant.pk).exists()
 
 
+# @openspec ingredient-tool#another-s-alias
 @pytest.mark.django_db
 def test_a_clashing_alias_answers_422_with_the_reason(staff_client, aubergine, make_ingredient):
     """An alias of another ingredient is refused, and the typed name kept."""
@@ -111,6 +113,7 @@ def test_a_clashing_alias_answers_422_with_the_reason(staff_client, aubergine, m
     assert 'value="Eggplant"' in html
 
 
+# @openspec ingredient-tool#private-ingredient
 @pytest.mark.django_db
 def test_a_private_ingredient_cannot_take_aliases(staff_client, user):
     """The panel says to promote first and offers no form."""

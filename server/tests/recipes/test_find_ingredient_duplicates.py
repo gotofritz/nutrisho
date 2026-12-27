@@ -4,6 +4,7 @@ import pytest
 from django.core.management import call_command
 
 
+# @openspec ingredient-tool#none
 @pytest.mark.django_db
 def test_reports_a_clean_database(make_ingredient, capsys):
     """Reports a clean database."""
@@ -101,6 +102,7 @@ def test_counts_multiple_plural_pairs(make_ingredient, capsys):
     assert "2 singular/plural pairs" in capsys.readouterr().out
 
 
+# @openspec ingredient-tool#listed
 @pytest.mark.django_db
 def test_reports_both_classes_together(without_ci_name_constraint, make_ingredient, capsys):
     """Reports both classes together."""

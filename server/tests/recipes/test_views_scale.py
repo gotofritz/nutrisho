@@ -66,6 +66,7 @@ def test_recipe_page_shows_stored_quantities_without_servings(auth_client, recip
     assert "scaled-note" not in content
 
 
+# @openspec scaling#shown-at-6
 @pytest.mark.django_db
 def test_recipe_page_scales_quantities_to_target_servings(auth_client, recipe, iir):
     """2 g for 4 servings is 3 g for 6."""
@@ -76,6 +77,7 @@ def test_recipe_page_scales_quantities_to_target_servings(auth_client, recipe, i
     assert "Serves 6" in content
 
 
+# @openspec scaling#nothing-written
 @pytest.mark.django_db
 def test_recipe_page_scaling_writes_nothing(auth_client, recipe, iir):
     """Scaling is presentation: servings and quantities in the database are untouched."""
@@ -86,6 +88,7 @@ def test_recipe_page_scaling_writes_nothing(auth_client, recipe, iir):
     assert iir.quantity == Decimal("2.00")
 
 
+# @openspec scaling#shown-at-6
 @pytest.mark.django_db
 def test_recipe_page_scaled_view_says_it_is_temporary_and_offers_reset(auth_client, recipe, iir):
     """The scaled view names the stored count and links back to the unscaled page."""
@@ -96,6 +99,7 @@ def test_recipe_page_scaled_view_says_it_is_temporary_and_offers_reset(auth_clie
     assert "Reset" in content
 
 
+# @openspec scaling#not-editable
 @pytest.mark.django_db
 def test_recipe_page_scaled_ingredients_are_read_only(auth_client, recipe, iir):
     """Editing a scaled quantity would save the wrong number, so no edit triggers."""
@@ -105,6 +109,7 @@ def test_recipe_page_scaled_ingredients_are_read_only(auth_client, recipe, iir):
     assert 'class="ingredient-select"' not in content
 
 
+# @openspec scaling#very-small
 @pytest.mark.django_db
 def test_recipe_page_small_quantities_are_not_lost(auth_client, recipe, make_iir):
     """0.01 at 4 servings is 0.0025 at 1 serving, not 0."""
@@ -135,6 +140,7 @@ def test_recipe_page_rounds_to_two_decimals(auth_client, recipe, make_iir):
     assert _quantity_span("0.33") in content
 
 
+# @openspec scaling#plurals
 @pytest.mark.django_db
 def test_recipe_page_pluralises_on_the_scaled_quantity(auth_client, recipe, make_iir):
     """1 onion for 4 servings reads "2 onions" for 8, and 2 onions read "1 onion" for 2."""
@@ -162,6 +168,7 @@ def test_recipe_page_at_stored_servings_is_the_normal_page(auth_client, recipe, 
     assert f"/recipes/{recipe.pk}/ingredients/{iir.pk}/edit/" in content
 
 
+# @openspec scaling#not-a-number-of-servings
 @pytest.mark.parametrize("raw", ["abc", "0", "-1", "1.5", "99999", ""])
 @pytest.mark.django_db
 def test_recipe_page_ignores_invalid_servings(auth_client, recipe, iir, raw):
@@ -249,6 +256,7 @@ def test_scale_copy_get_not_allowed(auth_client, recipe):
     assert response.status_code == 405
 
 
+# @openspec scaling#copied
 @pytest.mark.django_db
 def test_scale_copy_creates_a_scaled_copy(auth_client, recipe, iir):
     """The copy stores the target servings and quantities scaled to match."""
@@ -259,6 +267,7 @@ def test_scale_copy_creates_a_scaled_copy(auth_client, recipe, iir):
     assert copied.quantity == Decimal("3.00")
 
 
+# @openspec scaling#copied
 @pytest.mark.django_db
 def test_scale_copy_leaves_the_original_alone(auth_client, recipe, iir):
     """The original keeps its servings and quantities."""
@@ -302,6 +311,7 @@ def test_scale_copy_quantity_exact_half_rounds_up(auth_client, recipe, make_iir)
     assert IngredientInRecipe.objects.get(ingredient_group__recipe=copy).quantity == Decimal("0.03")
 
 
+# @openspec scaling#copied
 @pytest.mark.django_db
 def test_scale_copy_htmx_redirects_to_the_copy(auth_client, recipe, iir):
     """HTMX: HX-Redirect to the new recipe."""
@@ -330,6 +340,7 @@ def test_scale_copy_invalid_servings_returns_422(auth_client, recipe, iir, raw):
     assert Recipe.objects.count() == 1
 
 
+# @openspec scaling#cannot-be-stored
 @pytest.mark.django_db
 def test_scale_copy_quantity_overflow_returns_422(auth_client, recipe, make_iir):
     """A scaled quantity beyond DecimalField(max_digits=7, dp=2) rejects the copy."""
@@ -341,6 +352,7 @@ def test_scale_copy_quantity_overflow_returns_422(auth_client, recipe, make_iir)
     assert IngredientInRecipe.objects.count() == 1
 
 
+# @openspec scaling#cannot-be-stored
 @pytest.mark.django_db
 def test_scale_copy_quantity_rounding_to_zero_returns_422(auth_client, recipe, make_iir):
     """0.01 for 4 is 0.0025 for 1, which two decimals would store as 0: refuse."""

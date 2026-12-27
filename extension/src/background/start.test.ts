@@ -98,6 +98,7 @@ describe("background", () => {
 
   // Shown only on a selection: there is nothing to clip without one. The
   // submenu says where the text goes.
+  // @openspec clipper-capture#from-the-menu
   it("registers a submenu, on selections only", async () => {
     const { deps, menus } = harness();
 
@@ -151,6 +152,7 @@ describe("background", () => {
     expect(deps.sidebar.open).not.toHaveBeenCalled();
   });
 
+  // @openspec clipper-capture#shortcut-and-button
   it("clips on the keyboard shortcut", async () => {
     const { deps, commands } = harness();
     startBackground(deps);
@@ -176,6 +178,7 @@ describe("background", () => {
 
   // Plan 012, M6: the toolbar button opens the sidebar, and clips the
   // selection if there is one.
+  // @openspec clipper-capture#shortcut-and-button
   it("clips on the toolbar button", async () => {
     const { deps, buttons } = harness();
     startBackground(deps);

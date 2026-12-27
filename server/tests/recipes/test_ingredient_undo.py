@@ -74,6 +74,7 @@ def _snapshot() -> dict[str, list]:
 # --- Services ---
 
 
+# @openspec ingredient-tool#taken-back
 @pytest.mark.django_db
 def test_undo_merge_puts_everything_back(staff, soup, make_ingredient, add_ingredient):
     """Victims, their recipe rows, substitutes and aliases return exactly."""
@@ -198,6 +199,7 @@ def test_journal_describes_the_change(staff, make_ingredient):
     assert change.user == staff
 
 
+# @openspec ingredient-tool#older-change
 @pytest.mark.django_db
 def test_only_the_latest_change_can_be_undone(staff, make_ingredient):
     """Undo goes back one change at a time, newest first."""
@@ -223,6 +225,7 @@ def test_undo_twice_is_refused(staff, make_ingredient):
         undo_change(change_id=change.pk)
 
 
+# @openspec ingredient-tool#name-taken-since
 @pytest.mark.django_db
 def test_undo_refuses_when_the_name_is_taken_again(staff, make_ingredient):
     """A new row with a deleted name blocks the undo; nothing is written."""
@@ -237,6 +240,7 @@ def test_undo_refuses_when_the_name_is_taken_again(staff, make_ingredient):
     assert list(Ingredient.objects.values_list("ingredient_name", flat=True)) == ["Fig"]
 
 
+# @openspec ingredient-tool#edited-since
 @pytest.mark.django_db
 def test_undo_leaves_rows_edited_since_alone(staff, soup, make_ingredient, add_ingredient):
     """A recipe row moved to another ingredient after the merge keeps its new one."""
@@ -316,6 +320,7 @@ def test_manager_shows_the_latest_change_with_undo(staff_client, make_ingredient
     assert ">Undo</button>" in page
 
 
+# @openspec ingredient-tool#taken-back
 @pytest.mark.django_db
 def test_undo_view_restores_and_selects_the_ingredients(staff_client, make_ingredient):
     """Undo brings the rows back, ticked."""

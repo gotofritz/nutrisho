@@ -68,6 +68,7 @@ def test_saving_one_field_also_updates_its_plain_text(user):
     assert recipe.plain_description == "Hearty"
 
 
+# @openspec recipe-editing#only-markup-differs
 @pytest.mark.django_db
 def test_names_differing_only_by_markup_clash(user):
     """`Foo` and `<u>Foo</u>` read the same, so one owner cannot have both."""
@@ -87,6 +88,7 @@ def test_other_owners_may_reuse_a_name(user, other_user):
 # --- Matching -----------------------------------------------------------------------
 
 
+# @openspec recipe-search#no-search
 @pytest.mark.django_db
 def test_no_query_lists_every_recipe_newest_first(user, pantry):
     """An empty search is the plain list, in the order the home page always used."""
@@ -94,6 +96,7 @@ def test_no_query_lists_every_recipe_newest_first(user, pantry):
     assert results == ["Plain rice", "Pasta alla norma", "Carbonara", "Aubergine curry"]
 
 
+# @openspec recipe-search#several-words
 @pytest.mark.django_db
 def test_any_word_matches_and_both_words_rank_first(user, pantry):
     """`aubergine pasta` finds recipes with either; the one with both comes first."""
@@ -102,6 +105,7 @@ def test_any_word_matches_and_both_words_rank_first(user, pantry):
     assert set(results) == {"Pasta alla norma", "Aubergine curry", "Carbonara"}
 
 
+# @openspec recipe-search#title-first
 @pytest.mark.django_db
 def test_a_title_match_ranks_above_a_match_elsewhere(user, make_recipe):
     """Among recipes matching as many words, a hit in the title wins over a newer one."""
@@ -113,6 +117,7 @@ def test_a_title_match_ranks_above_a_match_elsewhere(user, make_recipe):
     assert results == ["Pasta bake", "Lasagne"]
 
 
+# @openspec recipe-search#everywhere
 @pytest.mark.django_db
 def test_the_description_is_searched(user, pantry):
     """A word only in the blurb still finds the recipe."""
@@ -120,6 +125,7 @@ def test_the_description_is_searched(user, pantry):
     assert results == ["Carbonara"]
 
 
+# @openspec recipe-search#everywhere
 @pytest.mark.django_db
 def test_ingredients_are_searched(user, pantry):
     """What can I cook with the aubergine in the fridge?"""
@@ -127,6 +133,7 @@ def test_ingredients_are_searched(user, pantry):
     assert set(results) == {"Aubergine curry", "Pasta alla norma"}
 
 
+# @openspec recipe-search#plural
 @pytest.mark.django_db
 def test_a_plural_query_finds_the_singular_ingredient(user, pantry):
     """`aubergines` finds the `aubergine` row."""
@@ -137,6 +144,7 @@ def test_a_plural_query_finds_the_singular_ingredient(user, pantry):
     }
 
 
+# @openspec recipe-search#everywhere
 @pytest.mark.django_db
 def test_a_substitute_counts_as_an_ingredient(user, make_recipe, make_ingredient, add_ingredient):
     """A recipe that takes courgette in place of aubergine can use the aubergine."""
@@ -150,6 +158,7 @@ def test_a_substitute_counts_as_an_ingredient(user, make_recipe, make_ingredient
     assert _names(search_recipes(owner=user, search=search)) == ["Ratatouille"]
 
 
+# @openspec recipe-search#narrowed
 @pytest.mark.django_db
 def test_the_ingredient_field_ignores_titles(user, pantry):
     """Looking in ingredients only skips `Pasta` in a title without pasta in it."""
@@ -163,6 +172,7 @@ def test_the_ingredient_field_ignores_titles(user, pantry):
     }
 
 
+# @openspec recipe-search#narrowed
 @pytest.mark.django_db
 def test_the_name_field_looks_at_titles_only(user, pantry):
     """Looking in titles skips ingredients and descriptions."""
@@ -170,6 +180,7 @@ def test_the_name_field_looks_at_titles_only(user, pantry):
     assert _names(search_recipes(owner=user, search=search)) == ["Pasta alla norma"]
 
 
+# @openspec recipe-search#markup
 @pytest.mark.django_db
 def test_markup_is_not_searched(user, make_recipe):
     """Since #17 titles can hold `<u>`; a query for `u` must not match the tag."""
@@ -181,6 +192,7 @@ def test_markup_is_not_searched(user, make_recipe):
     ]
 
 
+# @openspec recipe-search#start-of-a-word
 @pytest.mark.django_db
 def test_words_match_from_their_start(user, make_recipe):
     """`pea` finds `Pea soup`, not `Chickpea stew`."""
@@ -189,6 +201,7 @@ def test_words_match_from_their_start(user, make_recipe):
     assert _names(search_recipes(owner=user, search=RecipeSearch(query="pea"))) == ["Pea soup"]
 
 
+# @openspec recipe-search#start-of-a-word
 @pytest.mark.django_db
 def test_matching_ignores_case(user, make_recipe):
     """`SOUP` finds `Pea soup`."""
@@ -196,6 +209,7 @@ def test_matching_ignores_case(user, make_recipe):
     assert _names(search_recipes(owner=user, search=RecipeSearch(query="SOUP"))) == ["Pea soup"]
 
 
+# @openspec recipe-search#phrase
 @pytest.mark.django_db
 def test_a_phrase_must_appear_as_typed(user, make_recipe):
     """`"pea soup"` finds the phrase, not each word on its own."""
@@ -205,6 +219,7 @@ def test_a_phrase_must_appear_as_typed(user, make_recipe):
     assert _names(search_recipes(owner=user, search=search)) == ["Pea soup"]
 
 
+# @openspec recipe-search#exclusion
 @pytest.mark.django_db
 def test_an_excluded_word_rules_recipes_out(user, pantry):
     """`pasta -aubergine` keeps Carbonara, drops Norma."""
@@ -212,6 +227,7 @@ def test_an_excluded_word_rules_recipes_out(user, pantry):
     assert _names(search_recipes(owner=user, search=search)) == ["Carbonara"]
 
 
+# @openspec recipe-search#exclusion
 @pytest.mark.django_db
 def test_exclusions_alone_filter_the_whole_list(user, pantry):
     """`-aubergine` lists every recipe without it."""
@@ -219,6 +235,7 @@ def test_exclusions_alone_filter_the_whole_list(user, pantry):
     assert _names(search_recipes(owner=user, search=search)) == ["Plain rice", "Carbonara"]
 
 
+# @openspec recipe-search#everywhere
 @pytest.mark.django_db
 def test_tags_and_cuisines_are_searched(user, make_recipe):
     """A tag or a cuisine node at any level finds the recipe."""
@@ -233,6 +250,7 @@ def test_tags_and_cuisines_are_searched(user, make_recipe):
     assert _names(search_recipes(owner=user, search=RecipeSearch(query="testarea"))) == ["Placed"]
 
 
+# @openspec recipe-search#no-search
 @pytest.mark.django_db
 def test_another_users_recipes_are_never_found(user, other_user, make_recipe):
     """Search is owner-scoped like the list."""
@@ -253,6 +271,7 @@ def test_each_recipe_appears_once(user, make_recipe, make_ingredient, add_ingred
 # --- Filters ------------------------------------------------------------------------
 
 
+# @openspec recipe-search#cuisine
 @pytest.mark.django_db
 def test_the_cuisine_filter_includes_everything_below_the_node(user, make_recipe):
     """Filtering on an area finds recipes on its regions and subregions too."""
@@ -283,6 +302,7 @@ def test_the_tag_filter_narrows_the_list(user, pantry):
     assert _names(search_recipes(owner=user, search=search)) == ["Pasta alla norma"]
 
 
+# @openspec recipe-search#choices
 @pytest.mark.django_db
 def test_the_cuisine_choices_are_the_users_nodes_and_their_ancestors(user, other_user, make_recipe):
     """The filter offers every node with one of the user's recipes on it or below it."""
@@ -299,6 +319,7 @@ def test_the_cuisine_choices_are_the_users_nodes_and_their_ancestors(user, other
     assert [c.path for c in cuisine_choices(user)] == ["testarea", "testarea.testland"]
 
 
+# @openspec recipe-search#choices
 @pytest.mark.django_db
 def test_the_tag_choices_are_the_tags_on_the_users_recipes(user, other_user, make_recipe):
     """Global or private, a tag is offered once one of the user's recipes carries it."""

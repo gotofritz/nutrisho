@@ -17,6 +17,7 @@ TASKS = {
         "lint",
         "lint-fix",
         "qa",
+        "scenarios",
         "setup",
         "test",
         "test-hooks",
@@ -39,6 +40,7 @@ TASKS = {
         "migrate",
         "qa",
         "release",
+        "scenarios",
         "schema",
         "seed",
         "setup",
@@ -138,6 +140,15 @@ def test_root_targets_run_in_both_parts(target: str):
     extension = output.index(f"==> extension: make {target}\n")
     assert "uv " in output[server:extension]
     assert "pnpm " in output[extension:]
+
+
+@needs_make
+def test_root_qa_checks_the_scenarios_and_the_servers_does_not():
+    """The `openspec` command needs Node, which `make -C server qa` does without."""
+    check = "pytest --tb=short -m openspec"
+
+    assert check in run_make("--dry-run", "qa", part=".")
+    assert check not in run_make("--dry-run", "qa")
 
 
 @needs_make

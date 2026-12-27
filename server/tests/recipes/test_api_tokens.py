@@ -12,6 +12,7 @@ from recipes.models import ApiToken
 from recipes.services.api_tokens import TOKEN_PREFIX, bearer_key, create_token, user_for_key
 
 
+# @openspec api-keys#made
 @pytest.mark.django_db
 def test_create_token_stores_only_a_digest(user):
     """The key is shown once; the database holds its SHA-256, never the key."""
@@ -50,6 +51,7 @@ def test_user_for_key_refuses_an_inactive_user(user):
     assert user_for_key(key) is None
 
 
+# @openspec api-keys#revoked
 @pytest.mark.django_db
 def test_deleting_a_token_revokes_it(user):
     """There is no other state: a deleted token is gone."""
@@ -73,6 +75,7 @@ def test_bearer_key(header: str, expected: str):
     assert bearer_key(header) == expected
 
 
+# @openspec api-keys#command
 @pytest.mark.django_db
 def test_create_api_token_command(user):
     """The command prints a new key for a named user."""
@@ -91,6 +94,7 @@ def test_create_api_token_command_with_an_unknown_user():
     assert not ApiToken.objects.exists()
 
 
+# @openspec api-keys#admin
 @pytest.mark.django_db
 def test_admin_lists_and_deletes_but_never_adds(user, admin_user):
     """Admin can revoke a token, but a key made there could never be shown."""

@@ -35,6 +35,7 @@ def row_counts() -> dict[str, int]:
     return {model.__name__: model.objects.count() for model in models}
 
 
+# @openspec operations#production
 @pytest.mark.django_db
 def test_refuses_to_run_under_production_settings(settings):
     """Demo data never lands in the real database."""
@@ -47,6 +48,7 @@ def test_refuses_to_run_under_production_settings(settings):
     assert not Recipe.objects.exists()
 
 
+# @openspec operations#seeded
 @pytest.mark.django_db
 def test_creates_a_staff_demo_user_with_a_printed_password():
     """The demo user can log in, with a random password shown once, and use the staff tools."""
@@ -60,6 +62,7 @@ def test_creates_a_staff_demo_user_with_a_printed_password():
     assert demo.check_password(password.group(1))
 
 
+# @openspec operations#seeded
 @pytest.mark.django_db
 def test_seeds_several_recipes_for_the_demo_user():
     """Every seeded recipe belongs to the demo user, and nobody else gets any."""
@@ -147,6 +150,7 @@ def test_every_seeded_recipe_page_renders(client):
         assert response.status_code == 200
 
 
+# @openspec operations#again
 @pytest.mark.django_db
 def test_running_twice_adds_nothing():
     """A second run finds every recipe in place and writes nothing."""
@@ -175,6 +179,7 @@ def test_reset_rebuilds_the_demo_recipes_and_their_duplicates():
     assert demo_recipes().count() >= 5
 
 
+# @openspec operations#again
 @pytest.mark.django_db
 def test_reset_replaces_existing_demo_recipes():
     """--reset deletes the demo recipes it finds before creating them again."""

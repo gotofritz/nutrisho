@@ -1,0 +1,10 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The architecture and the rules that are easy to break are in the Architecture and
+  Extension sections of AGENTS.md; designs must respect them or change them explicitly.
+  Several users, each with recipes of their own; staff keep the shared lists.
+  Two parts, released apart: the server (Django), and the recipe clipper, a browser
+  extension. The clipper's specs are the ones named clipper-*, except clipper-api,
+  which is the server's side of the contract.

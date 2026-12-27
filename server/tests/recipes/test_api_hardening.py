@@ -63,6 +63,7 @@ def test_a_key_can_be_made_to_expire_on_a_date(user):
     assert timedelta(days=29) < dated.expires_at - timezone.now() <= timedelta(days=30)
 
 
+# @openspec api-keys#date-passed
 @pytest.mark.django_db
 def test_a_key_past_its_date_has_expired(user):
     """Its user is not signed in, and the error says why."""
@@ -72,6 +73,7 @@ def test_a_key_past_its_date_has_expired(user):
         user_for_key(key)
 
 
+# @openspec api-keys#not-used
 @pytest.mark.django_db
 def test_a_key_left_unused_too_long_has_expired(user, settings):
     """Idle days count from the last use, or from when it was made if never used."""
@@ -86,6 +88,7 @@ def test_a_key_left_unused_too_long_has_expired(user, settings):
         user_for_key(unused_key)
 
 
+# @openspec api-keys#not-used
 @pytest.mark.django_db
 def test_a_key_used_recently_has_not_expired(user, settings):
     """Each use starts the idle days again."""
@@ -105,6 +108,7 @@ def test_idle_expiry_can_be_turned_off(user, settings, days):
     assert user_for_key(key) == user
 
 
+# @openspec api-keys#told-apart
 @pytest.mark.django_db
 def test_an_expired_key_gets_a_reply_of_its_own(user):
     """Still a 401, but with `token_expired`, so the clipper says to make a new key."""
@@ -123,6 +127,7 @@ def test_an_expired_key_gets_a_reply_of_its_own(user):
     assert not Recipe.objects.exists()
 
 
+# @openspec api-keys#told-apart
 @pytest.mark.django_db
 def test_an_unknown_key_keeps_its_plain_reply(user):
     """Nothing says whether a wrong key was ever a key."""
@@ -132,6 +137,7 @@ def test_an_unknown_key_keeps_its_plain_reply(user):
     assert response["WWW-Authenticate"] == 'Bearer realm="nutrisho"'
 
 
+# @openspec api-keys#command
 @pytest.mark.django_db
 def test_the_command_makes_a_key_that_expires(user):
     """`create_api_token --days 30` sets the date."""
@@ -154,6 +160,7 @@ def test_the_admin_shows_when_a_key_expires():
 # --- Content type ------------------------------------------------------------------
 
 
+# @openspec clipper-api#another-content-type
 @pytest.mark.django_db
 @pytest.mark.parametrize("content_type", ["text/plain", "application/x-www-form-urlencoded"])
 def test_a_body_that_is_not_json_is_refused(user, key, content_type):
@@ -176,6 +183,7 @@ def test_json_is_taken(user, key, content_type):
 # --- Rate limits ---------------------------------------------------------------------
 
 
+# @openspec clipper-api#too-often
 @pytest.mark.django_db
 def test_too_many_requests_from_one_key_wait(user, key, settings):
     """Past the key's requests a minute, a 429 says how long to wait."""
@@ -189,6 +197,7 @@ def test_too_many_requests_from_one_key_wait(user, key, settings):
     assert not Recipe.objects.exists()
 
 
+# @openspec clipper-api#too-often
 @pytest.mark.django_db
 def test_another_key_is_counted_apart(user, other_user, key, settings):
     """One busy client does not hold up another."""
@@ -198,6 +207,7 @@ def test_another_key_is_counted_apart(user, other_user, key, settings):
     assert _get(key=other_key).status_code == 200
 
 
+# @openspec clipper-api#guessing
 @pytest.mark.django_db
 def test_too_many_wrong_keys_from_one_address_wait(user, key, settings):
     """Failed sign-ins are counted by address; past the limit even a right key waits."""
@@ -225,6 +235,7 @@ def test_the_count_starts_again_after_a_minute(user, key, settings, monkeypatch)
 # --- Caps on one request ---------------------------------------------------------------
 
 
+# @openspec clipper-api#too-much-at-once
 @pytest.mark.django_db
 def test_too_many_recipes_in_one_request_are_refused(user, key, settings):
     """413, naming the cap, and nothing is written."""
@@ -249,6 +260,7 @@ def _with_ingredients(*names: str, tags: tuple[str, ...] = ()) -> dict:
     return {"format": "nutrisho", "version": 1, "recipes": [recipe]}
 
 
+# @openspec clipper-api#too-much-at-once
 @pytest.mark.django_db
 def test_too_many_new_names_in_one_request_are_refused(user, key, settings):
     """A request may not flood the user's suggestions with names; nothing is written."""

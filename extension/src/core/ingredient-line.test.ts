@@ -55,6 +55,7 @@ describe("the plan's first lines", () => {
 });
 
 describe("the ingredient", () => {
+  // @openspec clipper-ingredient-lines#longest-name
   it("is the longest name in the list that the line holds", () => {
     const vocabulary = lists([
       term("tomato", "tomatoes"),
@@ -66,6 +67,7 @@ describe("the ingredient", () => {
     );
   });
 
+  // @openspec clipper-ingredient-lines#another-spelling
   it("is stored in its canonical spelling, whatever the line says", () => {
     const vocabulary = lists([term("aubergine", "aubergines", "eggplant")]);
 
@@ -84,6 +86,7 @@ describe("the ingredient", () => {
     });
   });
 
+  // @openspec clipper-ingredient-lines#part-of-a-word
   it("matches whole words only", () => {
     const vocabulary = lists([term("egg", "eggs")]);
 
@@ -102,6 +105,7 @@ describe("the unit", () => {
     ],
   );
 
+  // @openspec clipper-ingredient-lines#before-the-ingredient
   it("is a name from the list directly before the ingredient", () => {
     expect(scanned("400 grams rigatoni", vocabulary)).toEqual({
       quantity: "400",
@@ -112,6 +116,7 @@ describe("the unit", () => {
   });
 
   // `2 garlic cloves`, `2 bay leaves`
+  // @openspec clipper-ingredient-lines#after-the-ingredient
   it("may come straight after the ingredient, when none comes before", () => {
     const after = lists(
       [term("garlic"), term("bay")],
@@ -149,6 +154,7 @@ describe("the unit", () => {
 
   // `190g plain flour`: the words between an amount with its unit and the
   // ingredient describe it, and stay in rest.
+  // @openspec clipper-ingredient-lines#words-in-between
   it("may stand apart from the ingredient, straight after its amount", () => {
     expect(scanned("400 g of rigatoni", vocabulary)).toEqual({
       quantity: "400",
@@ -176,6 +182,7 @@ describe("the unit", () => {
   });
 
   // `90ml dark maple syrup`: an ingredient the lists do not have yet.
+  // @openspec clipper-ingredient-lines#unknown-ingredient
   it("is taken with its amount at the start of a line without an ingredient", () => {
     expect(
       scanned("90ml dark maple syrup, plus extra to finish", vocabulary),
@@ -246,6 +253,7 @@ describe("the quantity", () => {
     });
   });
 
+  // @openspec clipper-ingredient-lines#range
   it("leaves a range in rest", () => {
     expect(scanned("2-3 lemon", vocabulary)).toMatchObject({
       quantity: "",
@@ -290,6 +298,7 @@ describe("a scanned row", () => {
     );
   });
 
+  // @openspec clipper-ingredient-lines#nothing-lost
   it("keeps the words of rest as they were written", () => {
     expect(scanned("  Juice  of 1 lemon ", lists([term("lemon")])).rest).toBe(
       "Juice of",
