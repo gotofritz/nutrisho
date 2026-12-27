@@ -59,12 +59,3 @@ def test_extension_changes_run_the_extension_checks():
         assert files.search(path), path
     for path in ["server/src/recipes/static/js/app.js", "server/src/recipes/views/api.py"]:
         assert not files.search(path), path
-
-
-def test_a_change_to_the_tdd_hook_runs_its_tests():
-    """The agents' TDD hook has its own regression tests, run when it changes."""
-    hook = local_hook("tdd-hook-tests")
-
-    assert hook["entry"] == "bash .claude/hooks/test-check-tdd.sh"
-    assert hook["files"] == r"^\.claude/hooks/(test-)?check-tdd\.sh$"
-    assert hook["pass_filenames"] is False

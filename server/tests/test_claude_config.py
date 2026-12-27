@@ -38,20 +38,13 @@ def session_start_groups(command_part: str) -> list[dict]:
     ]
 
 
-def test_caveman_mode_is_on_for_every_session():
-    """Caveman mode, its per-prompt tracker and its status line are wired in the shared settings."""
-    commands = hook_commands(SETTINGS)
-
-    assert any("caveman-activate.sh" in command for command in commands)
-    assert any("caveman-mode-tracker.sh" in command for command in commands)
-    assert "caveman-statusline.sh" in SETTINGS["statusLine"]["command"]
-
-
-def test_caveman_is_reinjected_after_compaction():
-    """The caveman rules come back after a compaction, so the mode does not drift."""
-    (group,) = session_start_groups("caveman-activate.sh")
+@pytest.mark.parametrize("mode", ["troglodyte", "ponytail"])
+def test_mode_is_on_for_every_session(mode: str):
+    """The mode and its per-prompt tracker are wired, and come back after a compaction."""
+    (group,) = session_start_groups(f"{mode}-activate.sh")
 
     assert group.get("matcher", "*") == "*"
+    assert any(f"{mode}-mode-tracker.sh" in command for command in hook_commands(SETTINGS))
 
 
 def test_branch_hook_fires_on_startup_only():
@@ -68,8 +61,8 @@ def test_branch_hook_does_not_block_non_interactive_runs():
     assert "non-interactive" in group["hooks"][0]["command"]
 
 
-def test_agents_cannot_write_extension_code_before_its_test():
-    """Anklipper's TDD hook checks every Write and Edit; it gates only `extension/` (#162)."""
+def test_agents_cannot_write_code_before_its_test():
+    """The TDD hook checks every Write and Edit (#162)."""
     (group,) = pre_tool_use_groups("Write|Edit")
 
     assert [hook["command"] for hook in group["hooks"]] == [
@@ -78,7 +71,7 @@ def test_agents_cannot_write_extension_code_before_its_test():
 
 
 def test_agents_cannot_make_or_push_a_claude_branch():
-    """A cloud session's claude/ branch is renamed before it is pushed (AGENTS.md)."""
+    """A cloud session's claude/ branch is renamed before it is pushed."""
     (group,) = pre_tool_use_groups("Bash")
 
     assert [hook["command"] for hook in group["hooks"]] == [
@@ -88,9 +81,7 @@ def test_agents_cannot_make_or_push_a_claude_branch():
 
 def test_hook_scripts_run_through_the_project_dir():
     """Hooks run by absolute path, so they work when the shell is in `src/` or `tests/`."""
-    commands = [*hook_commands(SETTINGS), SETTINGS["statusLine"]["command"]]
-
-    for command in [c for c in commands if ".claude/hooks/" in c]:
+    for command in [c for c in hook_commands(SETTINGS) if ".claude/hooks/" in c]:
         script = re.search(r'"\$CLAUDE_PROJECT_DIR"/(\.claude/hooks/\S+\.sh)', command)
         assert script is not None, command
         assert (ROOT / script.group(1)).exists()
@@ -138,33 +129,11 @@ def test_every_skill_is_discoverable():
         assert (directory / "SKILL.md").exists(), directory.name
 
 
-def test_agents_md_points_at_the_tdd_skill():
-    """AGENTS.md references the TDD skill where Claude Code discovers it."""
-    assert (CLAUDE / "skills" / "tdd" / "SKILL.md").exists()
-    assert ".claude/skills/tdd/SKILL.md" in AGENTS
+def test_agents_md_imports_every_shared_rule():
+    """Claude Code reads a rule in `.agents/rules/` only when AGENTS.md imports it."""
+    imported = set(re.findall(r"^@\.agents/rules/([\w-]+\.md)$", AGENTS, flags=re.M))
 
-
-def test_caveman_patterns_live_in_one_place():
-    """The regression test checks the tracker's own patterns, not a copy of them."""
-    config = (HOOKS / "caveman-config.sh").read_text()
-    names = ("CAVEMAN_ACTIVATE_RE", "CAVEMAN_NEGATE_RE", "CAVEMAN_DEACTIVATE_RE")
-
-    for name in names:
-        assert f"{name}=" in config
-        for script in ("caveman-mode-tracker.sh", "test-caveman-patterns.sh"):
-            text = (HOOKS / script).read_text()
-            assert f"${name}" in text
-            assert f"{name}=" not in text
-
-
-def test_caveman_mode_leaves_docs_in_full_prose():
-    """Docs are user-facing, so caveman mode writes them normally."""
-    # The hook's fallback text sits in a heredoc, so its backticks are escaped.
-    for text in (
-        (CLAUDE / "skills" / "caveman" / "SKILL.md").read_text(),
-        (HOOKS / "caveman-activate.sh").read_text().replace("\\`", "`"),
-    ):
-        assert "Code/commits/PRs/docs (`*.md`): write normal." in text
+    assert imported == {path.name for path in (ROOT / ".agents" / "rules").glob("*.md")}
 
 
 def test_initial_context_is_gone():

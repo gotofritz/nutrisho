@@ -400,21 +400,6 @@ def test_ext_zip_zips_for_both_browsers():
 
 
 @needs_make
-def test_qa_leaves_the_assistant_hooks_out():
-    """The opt-in caveman hooks are not part of the product, so `make qa` skips their tests (#70)."""
-    assert "caveman" not in run_make("--dry-run", "qa")
-
-
-@needs_make
-def test_test_hooks_runs_the_hook_tests():
-    """`make test-hooks` runs the caveman and TDD hook regressions on demand."""
-    output = run_make("--dry-run", "test-hooks", part=".")
-
-    assert "test-caveman-patterns.sh" in output
-    assert "test-check-tdd.sh" in output
-
-
-@needs_make
 @pytest.mark.parametrize("target", ["dev", "test", "build", "lint", "typecheck", "qa"])
 def test_extension_targets_install_first_when_the_lockfile_is_newer(target: str):
     """A fresh checkout, or a lockfile changed by a pull, installs before it runs."""

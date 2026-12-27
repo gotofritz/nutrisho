@@ -26,17 +26,17 @@ def declared_packages() -> set[str]:
 def test_agents_md_names_only_installed_libraries():
     """A library AGENTS.md tells agents to use is one the project actually depends on."""
     named = set()
-    for heading in ("### Tooling", "### Libraries", "### Testing"):
+    for heading in ("### Libraries", "### Testing"):
         named |= set(re.findall(r"`([a-z][a-z0-9-]*)`", section(AGENTS, heading)))
 
     assert named
     assert named - {"uv"} <= declared_packages()
 
 
-def test_developer_guide_follows_the_agents_md_branch_format():
-    """The retired `feature/<name>` form is gone; the guide points at AGENTS.md instead."""
+def test_developer_guide_follows_the_shared_branch_format():
+    """The retired `feature/<name>` form is gone; the guide points at the shared rules instead."""
     assert "feature/<name>" not in DEVELOPER_GUIDE
-    assert "AGENTS.md#branches" in DEVELOPER_GUIDE
+    assert ".agents/rules/common.md" in DEVELOPER_GUIDE
 
 
 def test_package_metadata_has_no_placeholders():

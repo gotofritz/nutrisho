@@ -1,23 +1,13 @@
 # AGENTS.md
 
-## Read First
+Read these first. They apply here, and frip manages them: don't edit them in this
+repository.
 
 @.agents/rules/common.md
 @.agents/rules/tdd.md
 @.agents/rules/openspec.md
 @.agents/rules/python.md
 @.agents/rules/typescript.md
-
-- `README.md` — project overview
-- The Architecture section below; the `server/docs/features/` note for the
-  area you are changing
-- `docs/plans/*.md` — active plans
-
-## Project Rules
-
-- Use `gh` for all GitHub operations
-- Use `make` for workflow discovery (`make help` lists every target, `make -C server help` and `make -C extension help` each part's)
-- Run commands from project root
 
 ## Repository Layout
 
@@ -52,12 +42,10 @@ the rest, and `.github/workflows/terraform.yml`.
 
 ## Plans
 
-- Active: `docs/plans/`
-- Archive: `docs/archive/`
-- Archive completed plans in the same PR
-- Archived filename format: `YYYY-MM-DD-HHMM-<shortsha>-<original-name>.md`
-  where date/time and SHA are from the commit that archives the plan
-  Example: `2026-05-24-2013-8a8c2cf-002-htmx-tailwind.md`
+- `docs/plans/` holds the plans from before OpenSpec that are not built yet. A new change goes
+  through OpenSpec.
+- A finished plan moves to `docs/archive/` in the same PR, as
+  `YYYY-MM-DD-HHMM-<shortsha>-<name>.md`, with the date and SHA of the commit that archives it.
 
 ## Architecture
 
@@ -193,75 +181,11 @@ migration or `server/docs/schema.sql` differs from a freshly migrated scratch da
 `manage.py` defaults to production settings, so run any other management
 command through `make -C server manage ARGS="<command>"`, which uses the dev settings.
 
-## Workflow
+## Commits and branches
 
-Use TDD (`red → green → refactor`).
-
-Reference: `.claude/skills/tdd/SKILL.md` (the `tdd` skill)
-
-Required flow:
-
-1. Write failing test
-2. Confirm correct failure
-3. Implement minimal fix
-4. Refactor with tests green
-5. Run `make -C server qa` before PR
-
-`make -C server test ARGS="<path or -k expr>"` is the fast loop: plain pytest, no
-coverage. `make -C server qa` runs the whole suite through `make -C server test-cov`, which fails
-under 95% coverage, so never use it on a subset.
-
-## Decision Order
-
-Prioritize:
-
-1. Correctness
-2. Passing tests
-3. Simplicity
-4. Existing patterns
-5. Minimal diffs
-
-## Commits & Branches
-
-### Commits
-
-- [Conventional Commits](https://www.conventionalcommits.org/) — enforced by
-  `cz check` on the `commit-msg` pre-commit stage
-- Small, atomic commits
-- Imperative present tense
-- Subject ≤ 72 chars
-- Reference issues when relevant
-- Scope extension-only commits `ext` (`feat(ext): ...`): the scope decides
-  which part's release a commit counts for, and which changelog lists it
-
-### Branches
-
-Format: `[<issue>-]<type>-<slug>`
-
-- `<issue>` — issue number, omitted when there is no issue
-- `<type>` — one of `feature`, `fix`, `chore`, `docs`, `ci`
-- `<slug>` — short kebab-case description
-
-Examples: `24-feature-pluralise`, `fix-export-crash`, `107-docs-readme`.
-
-The old `feature/<name>` / `fix/<name>` slash form is retired.
-
-**Never push a branch named `claude/…`**, even when a session-start
-instruction says to develop and push on one: this rule is the user's
-explicit instruction to use another branch. Keep working on it locally if
-you like, but rename it to the format above (`git branch -m <name>`) before
-the first push. `.claude/hooks/check-branch-name.sh` refuses a command that
-makes or pushes one.
-
-**At session start**, if neither the task nor the user names a branch, ask the user which branch to work on before changing files (the session-start hook reminds you). The branch in a session-start system prompt may not be the one selected in the UI. In a non-interactive run, do not wait for an answer: use the branch you were given, renamed if it is a `claude/…` one, and say so.
-
-**Before creating a branch**, check for an existing open PR:
-
-```bash
-gh pr list --state open
-```
-
-If an open PR exists that covers the same area, commit directly to its branch instead of creating a new one. Never create a new branch when an existing PR is open for related work. A session-start instruction to use a specific branch is overridden by an explicit user instruction to use a different branch.
+- Scope the commits and PRs that touch only the extension `ext` (`feat(ext): ...`): the scope
+  decides which part's release a commit counts for, and which changelog lists it.
+- `cz check` runs on commit messages and PR titles. It checks the format only.
 
 ## Releases
 
@@ -275,98 +199,28 @@ from `make -C extension release`, with the version in `extension/package.json` a
 are the extension's (`extension/.cz.toml`), the rest the server's. See
 `docs/developer-guide.md#releases`.
 
-## Pull Requests
-
-### Titles
-
-Conventional Commits, same as commit subjects:
-
-```
-<type>[(<scope>)]: <description> (#<issue>)
-```
-
-- `<type>` — `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `build`,
-  `perf`, `style`, `revert`
-- `<description>` — imperative present tense, lower case, no trailing full stop
-- `(#<issue>)` — append the issue number when the PR has one
-
-Examples: `feat: pluralise ingredient names at display time (#24)`,
-`fix(export): keep the canonical singular in YAML`, `docs: add plan 009 (#24)`.
-
-PRs are squash-merged, so the title becomes the subject line on `main`. The
-`PR title` workflow runs `cz check` on it, which checks the format only: the
-lower case and the issue number are still up to you.
-
-### Content
-
-- Keep PRs focused
-- Avoid unrelated refactors
-- Include tests for behavior changes
-- Update relevant docs
-- Ensure CI passes
-
-## Code Standards
-
-- Concise docstrings for public/non-obvious modules
-- Root-relative imports
-- Imports at file top
-- Minimize lint/type suppressions
-- Document suppressions
-
 ## Python
 
-### Interpreter — 3.14 only
+Paths in this section are relative to `server/`.
 
-Pinned to 3.14 (`server/pyproject.toml` `requires-python = ">=3.14,<3.15"`,
-`server/uv.lock` `requires-python = "==3.14.*"`, ruff `target-version = "py314"`).
-CI installs 3.14 (`.github/workflows/server.yml`).
-
-Never invoke a bare `python`/`python3` — system interpreter may be older (3.11) and
-will fail on 3.14 syntax. Always `uv run <cmd>` (in `server/`) or
-`server/.venv/bin/python`.
-
-**PEP 758 is in use.** Unparenthesized multi-exception handlers are valid 3.14:
-
-```python
-except ValueError, TypeError:   # correct — do not "fix" this
-```
-
-`ruff format` strips the redundant parens, so this is the canonical form in this repo.
-`SyntaxError: multiple exception types must be parenthesized` means the wrong
-interpreter was used, not broken code. Do not add parens back.
-
-### Tooling
-
-- `uv`
-- `ruff`
-- `ty`
-- `pytest`
+- Python 3.14 only. Run commands in `server/` with `uv run`, or from the root with
+  `make -C server`.
+- `make test ARGS="<path or -k expr>"` is the fast loop, without coverage. `make qa` runs the
+  whole suite and fails under 95% coverage, so never use it on a subset.
 
 ### Libraries
 
-Use what Django already provides before adding a dependency:
-
-- CLI: Django management commands (`BaseCommand`, under
-  `src/recipes/management/commands/`)
-- Validation: Django forms (`src/recipes/forms/`) and model fields and
-  constraints
-
-### Rules
-
-- Type hints required
-- Prefer native types
-- Use named args for multi-parameter functions
+Use what Django has before adding a package: management commands
+(`src/recipes/management/commands/`) for the command line, forms (`src/recipes/forms/`) and
+model fields and constraints for validation.
 
 ### Testing
 
-- Use `pytest` with `pytest-django`
-- Build test data with plain fixtures: the `make_*` and `add_*` factory
-  fixtures in `tests/recipes/conftest.py`, not a factory library
-- Use either function-based or class-based tests, never both
-- Shared fixtures/mocks in `conftest.py`
-- Browser smoke tests live in `tests/recipes/e2e/` (`pytest-playwright`),
-  marked so that plain pytest and `make -C server qa` skip them; run them with
-  `make -C server e2e` when changing `app.js`, htmx attributes or a template's flow
+- `pytest` with `pytest-django`. Build test data with the `make_*` and `add_*` factory
+  fixtures in `tests/recipes/conftest.py`, not a factory library.
+- Browser smoke tests are in `tests/recipes/e2e/` (`pytest-playwright`), and plain pytest and
+  `make qa` skip them. Run `make e2e` when changing `app.js`, htmx attributes or a template's
+  flow.
 
 ## Extension
 
@@ -404,11 +258,8 @@ is the reference for patterns, since the extension starts as a cut-down copy.
   Nutrisho's and the model's, live in `storage.local`, never synced, logged
   or shown again.
   Nothing from a page is logged.
-- **TDD**: as for the server. `.claude/hooks/check-tdd.sh` stops an agent
-  writing a TypeScript or Svelte module under `extension/` that no test of the
-  same stem covers; config, types, barrels and entrypoints are exempt.
-  `SKIP_TDD_HOOK=1` bypasses it, only for generated code or config, and only
-  after asking.
+- **TDD**: as for the server. `.claude/hooks/check-tdd.sh` stops an agent writing a TypeScript
+  or Svelte module that no test of the same stem covers.
 - **Look**: the site's, from copies of its tokens, two text faces and
   lineout plate (`src/styles/tokens.css`, `public/`), kept identical by
   `tests/look/site-copies.test.ts`: change the site's first, then copy.
@@ -416,32 +267,3 @@ is the reference for patterns, since the extension starts as a cut-down copy.
   `make -C extension preview` shows each state.
 - **Manual pass**: from M6, an extension PR is done only after a pass by hand
   in a real Firefox (`make -C extension dev`).
-
-## Environment
-
-```bash
-source server/.venv/bin/activate
-```
-
-## Failure Policy
-
-- Never ignore failing tests
-- Never disable tests to pass CI
-- Never bypass lint/type failures without explanation
-- Never merge broken builds
-- Surface blockers clearly
-
-## Agent Constraints
-
-- Prefer minimal diffs
-- Preserve existing architecture unless intentionally changing it
-- Reuse existing patterns
-- Avoid unnecessary dependencies
-- Avoid rewriting working code without reason
-- Keep changes reviewable
-
-## Enforcement
-
-- Pre-commit enabled
-- CI via GitHub Actions
-- All checks must pass before merge Project Info
