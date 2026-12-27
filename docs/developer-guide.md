@@ -512,19 +512,20 @@ docs/
 `.claude/settings.json` holds a permission allowlist for the `make`, `uv run`
 (from `server/`) and read-only `git` commands AGENTS.md asks for, and a `startup` hook that
 reminds the assistant to confirm the branch. A `PreToolUse` hook,
-`.claude/hooks/check-tdd.sh` (from anklipper), stops the assistant writing a
-TypeScript or Svelte module under `extension/` before a test of the same stem
-exists. Another, `.claude/hooks/check-branch-name.sh`, refuses a shell command
+`.claude/hooks/check-tdd.sh`, stops the assistant writing a source file before a
+test of the same stem exists. Another, `.claude/hooks/check-branch-name.sh`, refuses a shell command
 that makes or pushes a branch named `claude/…`, the name a cloud session is
-given, so the branch is renamed to AGENTS.md's format first. Project skills live in
-`.claude/skills/<name>/SKILL.md`; `tdd` is the one AGENTS.md mandates.
+given, so the branch is renamed first.
 
-It also turns on caveman mode (terse replies, a status-line badge) for every
-session, re-injecting its rules after each compaction. The hooks need `jq`
-and keep their state in `~/.claude/.caveman-active`; "stop caveman" or
-`/caveman off` turns it off for a session. `make test-hooks` runs the
-hooks' regression tests; it is not part of `make -C server qa`. Put personal overrides in the
-git-ignored `.claude/settings.local.json`.
+The rules in `.agents/rules/`, the skills in `.agents/skills/` (which
+`.claude/skills/` links to) and the hooks are shared with other repositories and
+managed by [frip](https://github.com/gotofritz/fripouille), where their tests are:
+change them there.
+
+They also turn on troglodyte (terse replies) and ponytail (the smallest change that
+does the job) for every session; "stop troglodyte" and "stop ponytail" turn them
+off. The hooks need `jq`. Put personal overrides in the git-ignored
+`.claude/settings.local.json`.
 
 ## Architecture notes
 
@@ -539,6 +540,6 @@ TDD: red → green → refactor. See [AGENTS.md](../AGENTS.md) for the full requ
 ## Branches and commits
 
 Branch names, commit messages and PR titles follow
-[AGENTS.md](../AGENTS.md#branches): branches are `[<issue>-]<type>-<slug>`
+[.agents/rules/common.md](../.agents/rules/common.md): branches are `[<issue>-]<type>-<slug>`
 (`24-feature-pluralise`), commits and PR titles are Conventional Commits.
 Run `make -C server qa` before opening a PR, and `make -C extension qa` too when it touches `extension/`.

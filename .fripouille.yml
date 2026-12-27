@@ -11,6 +11,14 @@ synced:
     github/pr-title: {version: 1, path: .github/workflows/pr-title.yml}
     github/audit-javascript: {version: 1, path: .github/workflows/audit-javascript.yml}
     github/audit-python: {version: 1, path: .github/workflows/audit-python.yml}
+    agents/common: {version: 1, path: .agents/rules/common.md}
+    agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
+    agents/openspec: {version: 1, path: .agents/rules/openspec.md}
+    agents/ponytail: {version: 1, path: .agents/skills/ponytail/SKILL.md}
+    agents/python: {version: 1, path: .agents/rules/python.md}
+    agents/tdd: {version: 1, path: .agents/rules/tdd.md}
+    agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
+    agents/typescript: {version: 1, path: .agents/rules/typescript.md}
   server:
     make/python: {version: 1, path: server/mk/python.mk}
   extension:
