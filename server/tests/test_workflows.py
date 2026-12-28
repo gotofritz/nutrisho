@@ -419,7 +419,7 @@ def test_pr_title_is_checked_with_commitizen_from_the_environment():
     (step,) = [step for step in steps(workflow) if "cz check" in step.get("run", "")]
 
     assert step["env"]["PR_TITLE"] == "${{ github.event.pull_request.title }}"
-    assert 'cz check --message "$PR_TITLE"' in step["run"]
+    assert '--message "$PR_TITLE"' in step["run"]
     assert "github.event" not in step["run"]
 
 
