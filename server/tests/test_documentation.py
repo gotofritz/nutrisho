@@ -25,9 +25,7 @@ def declared_packages() -> set[str]:
 
 def test_agents_md_names_only_installed_libraries():
     """A library AGENTS.md tells agents to use is one the project actually depends on."""
-    named = set()
-    for heading in ("### Libraries", "### Testing"):
-        named |= set(re.findall(r"`([a-z][a-z0-9-]*)`", section(AGENTS, heading)))
+    named = set(re.findall(r"`([a-z][a-z0-9-]*)`", section(AGENTS, "### Testing")))
 
     assert named
     assert named - {"uv"} <= declared_packages()

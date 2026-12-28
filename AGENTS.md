@@ -7,6 +7,7 @@ repository.
 @.agents/rules/tdd.md
 @.agents/rules/openspec.md
 @.agents/rules/python.md
+@.agents/rules/django.md
 @.agents/rules/typescript.md
 
 ## Architecture
@@ -45,10 +46,9 @@ Easy to break, and not obvious from any one file (paths here are relative to `se
 - **`index_in_sequence` changes only through `utils/sequencing.py`.**
 - **A response that walks a recipe's rows** loads them with `with_ingredients` or `with_rows`, after
   its writes, and has a case in `tests/recipes/test_query_counts.py`.
-- **Write paths read and write inside `atomic()`.** SQLite's IMMEDIATE mode is the only lock.
 - **Plurals, scaling and HTML sanitising happen when rendering.** The database holds what was typed.
 - **Empty text is `""`**, never `NULL`.
-- **No inline JavaScript or CSS**, no `hx-on`, and no asset from another host: the CSP forbids them.
+- **No inline JavaScript or CSS**, and no `hx-on`: the CSP forbids them.
 - **A new column on a recipe, its rows or an ingredient** goes in the export, the import and the
   duplication test.
 - **`tests/api_examples/` is the contract with the extension**, whose tests read it too.
@@ -98,14 +98,9 @@ and `// @openspec clipper-saving#saved` in TypeScript.
   `server/docs/schema.sql`. Never edit it by hand.
 - Coverage must be at least 95% (`make -C server test-cov`, part of `qa`).
 
-### Libraries
-
-Use what Django has before adding a package: management commands, forms, model fields and
-constraints.
-
 ### Testing
 
-- `pytest-django`, with the `make_*` and `add_*` fixtures of `tests/recipes/conftest.py`, not a
+- Use the `make_*` and `add_*` fixtures of `tests/recipes/conftest.py`, not a
   factory library.
 - `make -C server e2e` runs the browser tests (`pytest-playwright`), which `make qa` skips. Run it when
   you change `app.js`, htmx attributes or a template's flow.
