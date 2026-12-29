@@ -61,12 +61,13 @@ def test_branch_hook_does_not_block_non_interactive_runs():
     assert "non-interactive" in group["hooks"][0]["command"]
 
 
-def test_agents_cannot_write_code_before_its_test():
-    """The TDD hook checks every Write and Edit (#162)."""
+def test_agents_cannot_write_code_before_its_test_or_edit_shared_files():
+    """The TDD hook (#162) and the one for files frip shares check every Write and Edit."""
     (group,) = pre_tool_use_groups("Write|Edit")
 
     assert [hook["command"] for hook in group["hooks"]] == [
-        'bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/check-tdd.sh'
+        'bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/check-tdd.sh',
+        'bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/check-shared-files.sh',
     ]
 
 
