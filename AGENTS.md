@@ -134,8 +134,5 @@ is the reference for patterns.
 - Never put a path filter on a workflow's triggers: a required check would wait for ever. Each
   workflow's `changes` job decides what to skip.
 - `docs/archive/` holds the plans from before OpenSpec. History only.
-- frip manages `mk/`, `server/mk/`, `extension/mk/`, `infra/` except `main.tf` and `imports.tf`, and
-  its shared workflows, which `.fripouille.yml` lists: don't edit them here. This repository's own
-  make targets go in a `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on GitHub.
   A PR that touches it gets a plan, and the merge to `main` applies it.
