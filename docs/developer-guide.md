@@ -32,7 +32,7 @@ repositories, kept in step by [frip](https://github.com/gotofritz/fripouille).
   [its README](../extension/README.md))
 - For `make scenarios`, and so for `make qa` at the root:
   [OpenSpec](https://github.com/Fission-AI/OpenSpec), which runs on Node:
-  `npm install -g @fission-ai/openspec@2.4.1`
+  `pnpm install -g @fission-ai/openspec@2.4.1`
 
 ## First-time setup
 
