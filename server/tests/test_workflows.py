@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]  # the repository; the server is ROOT
 # frip shares these between repositories, and they are checked where they start.
 SHARED = {"ci-javascript.yml", "ci-python.yml", "release-extension.yml", "release-python.yml"}
 WORKFLOWS = [
-    path for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")) if path.name not in SHARED
+    path
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    if path.name not in SHARED
 ]
 SHA_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
