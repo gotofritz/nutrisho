@@ -3,8 +3,7 @@
 A browser extension that clips recipes from web pages into Nutrisho. You
 select text on a recipe page, send it to the recipe's title, blurb,
 ingredients or steps, check what it made of each ingredient line, give it a
-cuisine and tags, and save. It was built under
-[plan 012](../docs/archive/2026-11-23-0008-a009848-012-recipe-clipper.md).
+cuisine and tags, and save.
 
 How to install it and clip recipes with it is in the
 [user guide](../docs/user-guide.md#clip-recipes-from-web-pages). This page is for working on it.
