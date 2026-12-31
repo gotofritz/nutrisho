@@ -417,9 +417,10 @@ published by then, so to sign that version afterwards, run that job again.
 ## Dependency updates
 
 Dependabot (`.github/dependabot.yml`) has one entry per ecosystem and
-directory: uv in `/server` and GitHub Actions in `/` weekly, and pre-commit
-hook revs in `/` monthly, and npm in `/extension` weekly, with its commits
-scoped `chore(ext)`. Minor and patch bumps arrive grouped into one PR per ecosystem; a
+directory, all weekly: uv in `/server`, GitHub Actions and pre-commit hook revs
+in `/`, and npm in `/extension`, with its commits scoped `chore(ext)`. frip
+writes all but the last, and they leave out the workflows and hooks that frip
+updates. Minor and patch bumps arrive grouped into one PR per ecosystem; a
 major bump gets its own PR. Review them like any other PR: CI must be green,
 and a `uv.lock` change that touches Django follows the
 [version policy](#django-version-policy) below.
