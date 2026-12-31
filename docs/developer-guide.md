@@ -288,31 +288,29 @@ over the tests of both parts, in about 20 seconds.
 
 ## CI
 
-Each part has its own workflows, and a change to one part does not run the
-other's checks. The two audits and the pull request title check, which frip shares
-between repositories, always run. The `Server` workflow (`server.yml`)
-skips a change that touches only `extension/`, but for its `Makefile`; anything else, workflows and
-docs included, runs it, because the server's tests check those files. The
-`Extension` workflow (`extension.yml`) runs for `extension/`, its own file,
-`.github/scripts/`, the root `Makefile`, `mk/`, `.pre-commit-config.yaml` and
-`server/tests/api_examples/`, which the extension's tests read. It installs
-with `make -C extension setup` and runs `make -C extension qa`.
+The checks run in two workflows that frip shares between repositories, both called
+`CI`: `ci-python.yml` for the server and `ci-javascript.yml` for the extension. The two
+audits and the pull request title check are shared too, and always run.
 
-The skipping happens inside each workflow, not in its triggers. A first
-`changes` job runs `.github/scripts/touches.sh` over the files the PR or push
-changed, and the other jobs run only when it says so. A job skipped by its own
-condition counts as passed, so any of them can be a required check; a whole
-workflow skipped by a path filter never reports, and a required check from it
-would wait for ever. A run with nothing to compare with (a schedule, a manual
-run, a new branch) runs everything. The shared workflows `ci-python.yml` and
-`ci-javascript.yml` ask `.github/scripts/code-changed.sh` in the same way.
+`ci-python.yml` installs from the lockfile, so a `uv.lock` that is out of date with
+`pyproject.toml` fails the build, then runs `make -C server qa`. Beside it, a job
+installs Chromium and runs `make -C server e2e`, uploading a screenshot of any failed
+browser test. `ci-javascript.yml` does the same for the extension with
+`make -C extension qa`.
 
-The `Server` workflow (`.github/workflows/server.yml`) installs from the lockfile
-(`uv sync --locked` in `server/`), so a `uv.lock` that is out of date with
-`pyproject.toml` fails the build, then runs `make -C server qa`. On `main`
-a `release` job publishes a new version (see [Releases](#releases)).
-An `e2e` job installs Chromium and runs `make -C server e2e` beside `qa`, uploading a
-screenshot of any failed browser test.
+A pull request that changes one part does not run the other's checks:
+`.github/scripts/code-changed.sh`, which is this repository's own, says which files each
+reads. The server skips a change that touches only `extension/`, but for its `Makefile`;
+anything else, workflows and docs included, runs it, because the server's tests check
+those files. The extension runs for `extension/`, its own workflow, `.github/scripts/`,
+the root `Makefile`, `mk/`, `.pre-commit-config.yaml`, `server/tests/api_examples/`,
+which its tests read, and the site's stylesheet, fonts and plate, which it copies. A push
+to `main` runs everything.
+
+The skipping happens inside each workflow, not in its triggers: a workflow that a path
+filter skips never reports, and a required check would wait for it for ever. The last job
+of each, `Python checks` and `JavaScript checks`, always reports, and is the check that
+`main` waits for.
 
 The `Specs` workflow (`.github/workflows/specs.yml`) runs `make scenarios` on every
 change, since the tests of either part may name a scenario.
@@ -321,8 +319,8 @@ The `PR title` workflow (`.github/workflows/pr-title.yml`) runs `cz check` on
 the PR title whenever a PR is opened, pushed to or retitled, because the title
 becomes the squash-merge subject on `main` and no commit hook sees it.
 
-Every workflow follows the same rules, and `server/tests/test_workflows.py` checks
-them:
+Every workflow follows the same rules. `server/tests/test_workflows.py` checks them in
+the ones that do not come with tests of their own:
 
 - The token is read-only; only the release jobs get `contents: write`, and
   they run no project code.
@@ -370,8 +368,8 @@ bumps the minor version too (`major_version_zero`).
    tag).
 2. Read the new `server/CHANGELOG.md` section and edit it if a line needs it,
    then push the branch and open a PR titled `chore(release): server-v<next>`.
-3. When it merges, the CI `release` job sees a version with no release yet,
-   tags the merge commit `server-v<next>` and publishes the GitHub release. Pushes
+3. When it merges and `CI` has passed on `main`, the shared `release-python.yml` sees a
+   version with no release yet, tags the merge commit `server-v<next>` and publishes the GitHub release. Pushes
    that leave the version alone do nothing there.
 
 Never edit the version by hand: `cz bump` keeps `pyproject.toml`, `uv.lock`
@@ -381,26 +379,24 @@ and `CHANGELOG.md` in step, and `server/tests/test_releases.py` checks they agre
 
 The extension's version is the one in `extension/package.json`, and its notes
 are in `extension/CHANGELOG.md`. Both are written by `cz bump`, run in
-`extension/` with the server's commitizen, which counts only commits scoped
+`extension/`, which counts only commits scoped
 `ext` since the last `ext-v*` tag.
 
 1. `make -C extension release` on a clean checkout makes a `chore-release-ext-v<next>`
    branch off `origin/main`, the same way `make -C server release` does, and commits it
    as `chore(release): ext-v<next>`.
 2. Read the new section, push the branch and open a PR with that title.
-3. When it merges, the extension workflow's `ext-qa` job zips the build on
-   `main` (`make -C extension zip`: Firefox, Chrome and the sources AMO asks for), and
-   its `ext-release` job, which runs only `gh`, tags the merge commit
-   `ext-v<next>` and publishes the zips with the section as the notes. The
-   release isn't marked latest, so the server's stays the repository's
+3. When it merges and `CI` has passed on `main`, the shared `release-extension.yml`
+   builds the zips (`make -C extension zip`: Firefox, Chrome and the sources AMO asks
+   for), tags the merge commit `ext-v<next>` and publishes the zips with the section as
+   the notes. The release isn't marked latest, so the server's stays the repository's
    latest.
-4. Its `ext-sign` job then waits for a reviewer to approve it in the
-   `store-publishing` environment. Once approved, it has Mozilla sign the
-   Firefox zip as an unlisted add-on with `web-ext sign`, at the version
-   `package.json` pins, and uploads the sources zip with it. It attaches the
-   signed `.xpi` to the release and writes `updates.json`, which names that
-   `.xpi`, to the `ext-updates` branch. Installed copies find the new version
-   there through the manifest's `update_url`.
+4. Its last job, *Sign for Firefox*, runs in the `store-publishing` environment and waits
+   for a reviewer if that has one. It has Mozilla sign the Firefox zip as an unlisted
+   add-on with `web-ext sign`, at the version `package.json` pins, and uploads the
+   sources zip with it. It attaches the signed `.xpi` to the release and writes
+   `updates.json`, which names that `.xpi`, to the `ext-updates` branch. Installed copies
+   find the new version there through the manifest's `update_url`.
 
 Signing needs a one-off set-up in the repository's settings, under
 *Environments*:
@@ -415,9 +411,8 @@ Signing needs a one-off set-up in the repository's settings, under
 3. Add them to the environment as the secrets `AMO_API_KEY` (the *issuer*,
    `user:…`) and `AMO_API_SECRET`
 
-Without them the job stops and says which secrets are missing. The tag, the
-release and its zips are already published by then, so to sign that version
-afterwards, re-run the failed job.
+Without them the job warns that nothing was signed. The tag, the release and its zips are
+published by then, so to sign that version afterwards, run that job again.
 
 ## Dependency updates
 
@@ -517,8 +512,8 @@ openspec/
   specs/               # what the app does, by area
   changes/             # proposals not built yet
 .github/
-  workflows/           # server.yml, extension.yml, specs.yml, and the shared ones
-  scripts/touches.sh   # which checks a change concerns
+  workflows/           # specs.yml, and the shared ones
+  scripts/code-changed.sh  # which checks a change concerns
 docs/
   developer-guide.md   # this file
   archive/             # plans from before OpenSpec

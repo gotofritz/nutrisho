@@ -102,8 +102,7 @@ def test_help_lists_every_target_with_its_description(part: str):
     output = re.sub(r"\x1b\[\d+m", "", run_make("help", part=part))
     listed = dict(re.findall(r"(?m)^  ([a-z0-9-]+) +(\S.*)$", output))
 
-    # coverage-badge is in mk/python.mk until frip updates it.
-    assert set(listed) - {"coverage-badge"} == TASKS[part]
+    assert set(listed) == TASKS[part]
 
 
 @pytest.mark.parametrize("part", TASKS)
@@ -384,7 +383,7 @@ def test_ext_release_bumps_the_extension_alone_on_a_fresh_branch():
 
     fetch = output.index("git fetch origin main --tags")
     branch = output.index("git switch -c chore-release-ext-v")
-    bump = output.index("uv run --project ../server --frozen cz bump --version-files-only --yes")
+    bump = output.index("cz bump --version-files-only --yes")
     commit = output.index('git commit -m "chore(release): ext-v')
     assert fetch < branch < bump < commit
     assert "git add package.json CHANGELOG.md" in output

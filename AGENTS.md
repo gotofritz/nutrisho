@@ -131,8 +131,8 @@ is the reference for patterns.
   decides whose release and changelog they count for.
 - Never edit a version or a changelog by hand: `make -C server release` and
   `make -C extension release` open the PR.
-- Never put a path filter on a workflow's triggers: a required check would wait for ever. Each
-  workflow's `changes` job decides what to skip.
+- Never put a path filter on a workflow's triggers: a required check would wait for ever.
+  `.github/scripts/code-changed.sh` decides what a pull request skips.
 - `docs/archive/` holds the plans from before OpenSpec. History only.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on GitHub.
   A PR that touches it gets a plan, and the merge to `main` applies it.

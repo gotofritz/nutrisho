@@ -38,9 +38,9 @@ tag:
    version and its section of [`CHANGELOG.md`](CHANGELOG.md)
 2. Push the branch, open a PR titled `chore(release): ext-v<next>`, and
    merge it
-3. Wait a few minutes. The extension workflow's `ext-sign` job has Mozilla
+3. Wait a few minutes. The `Release` workflow's *Sign for Firefox* job has Mozilla
    sign the `.xpi`, attaches it to the release and points the update feed at
-   it, with nothing to approve. While the run shows it waiting, on *Have AMO
+   it, with nothing to approve. While the run shows it waiting, on *Have Mozilla
    sign the Firefox build*, it is waiting for Mozilla, not for you
 
 Firefox then updates by itself. To update straight away, open
@@ -234,7 +234,7 @@ What the clipper does is specified in [`openspec/specs/`](../openspec/specs/), i
 `make -C extension qa` runs Prettier, ESLint, `svelte-check` and `tsc`, Vitest, and a
 build for each browser. The same command runs in the git hooks, on any commit
 that touches this directory, and in CI
-([`extension.yml`](../.github/workflows/extension.yml)). `make -C server qa`, the
+([`ci-javascript.yml`](../.github/workflows/ci-javascript.yml)). `make -C server qa`, the
 server's gate, never needs Node.
 
 Vitest runs two projects: plain TypeScript tests in Node, and component tests

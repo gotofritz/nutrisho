@@ -11,10 +11,8 @@ module "nutrisho" {
   has_projects = true
 
   # The checks a pull request waits for, by job name, besides those of the shared
-  # workflows, which the module adds. The first two are named until their workflows are on main.
+  # workflows, such as pr-title.yml and ci-python.yml, which the module adds.
   required_checks = [
-    "JavaScript checks",
-    "Python checks",
     "specs",
   ]
 
