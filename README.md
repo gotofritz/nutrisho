@@ -1,7 +1,7 @@
 # Nutrisho
 
-[![Server CI](https://github.com/gotofritz/nutrisho/actions/workflows/server.yml/badge.svg)](https://github.com/gotofritz/nutrisho/actions/workflows/server.yml)
-[![Coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgotofritz%2Fnutrisho%2Fmain%2Fserver%2FMakefile&search=COVERAGE_MIN%20%3A%3D%20(%5Cd%2B)&replace=%E2%89%A5%20%241%25&label=coverage&color=brightgreen)](https://github.com/gotofritz/nutrisho/actions/workflows/server.yml)
+[![CI](https://github.com/gotofritz/nutrisho/actions/workflows/ci-python.yml/badge.svg)](https://github.com/gotofritz/nutrisho/actions/workflows/ci-python.yml)
+[![Coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgotofritz%2Fnutrisho%2Fmain%2Fserver%2FMakefile&search=COVERAGE_MIN%20%3A%3D%20(%5Cd%2B)&replace=%E2%89%A5%20%241%25&label=coverage&color=brightgreen)](https://github.com/gotofritz/nutrisho/blob/main/server/Makefile)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-green.svg)](LICENSE.md)
 
 A personal recipe manager. Browse, edit, and organise your recipes in one place.

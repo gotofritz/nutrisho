@@ -9,6 +9,8 @@ SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
 
 COVERAGE_MIN := 95
+# `make release` releases the server alone, tagged server-v<version> (#145).
+RELEASE_PREFIX := server-v
 
 export DJANGO_SETTINGS_MODULE ?= nutrisho.settings.dev
 
@@ -18,7 +20,7 @@ SCHEMA ?= docs/schema.sql
 include ../mk/common.mk
 include mk/python.mk
 
-.PHONY: backup bootstrap check-migrations dev e2e manage migrate release scenarios schema seed
+.PHONY: backup bootstrap check-migrations dev e2e manage migrate scenarios schema seed
 
 qa: check-migrations
 
@@ -53,21 +55,6 @@ manage: ## Run a manage.py command under dev settings (pass the command as ARGS=
 
 migrate: ## Apply database migrations
 	uv run python manage.py migrate
-
-# Releases the server alone, tagged server-v<version> (#145). Run from a clean
-# checkout. Leaves you on the new branch (or on a detached origin/main if
-# nothing is releasable); push it and open a PR. When the PR merges, the CI
-# release job tags the version and publishes the GitHub release.
-release: ## Start a server release branch: bump the version and CHANGELOG.md in server/ from the commits since the last tag
-	git diff --quiet HEAD || { echo "Commit or stash your changes first" >&2; exit 1; }
-	git fetch origin main --tags
-	git switch --detach origin/main
-	set -e; next=$$(uv run cz bump --get-next --yes); \
-	git switch -c chore-release-server-v$$next; \
-	uv run cz bump --version-files-only --yes; \
-	git add pyproject.toml uv.lock CHANGELOG.md; \
-	git commit -m "chore(release): server-v$$next"; \
-	echo "Push chore-release-server-v$$next and open a PR; CI tags server-v$$next when it merges."
 
 # The specs cover both parts, and the check reads the tests of both. The openspec
 # command needs Node, so this is in the root's qa and not in this one.
