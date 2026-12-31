@@ -26,6 +26,8 @@ synced:
     github/release-extension: {version: 2, path: .github/workflows/release-extension.yml}
     github/release-python: {version: 2, path: .github/workflows/release-python.yml}
     docs/contributing: {version: 1, path: CONTRIBUTING.md}
+    tooling/gitignore: {version: 1, path: .gitignore}
+    tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
   server:
     make/python: {version: 2, path: server/mk/python.mk}
   extension:
