@@ -11,7 +11,11 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]  # the repository; the server is ROOT / "server"
-WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+# frip shares these between repositories, and they are checked where they start.
+SHARED = {"ci-javascript.yml", "ci-python.yml", "release-extension.yml", "release-python.yml"}
+WORKFLOWS = [
+    path for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")) if path.name not in SHARED
+]
 SHA_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -50,11 +54,11 @@ def test_token_is_read_only_by_default(path: Path):
 
 
 @workflow_files
-def test_only_the_badge_and_release_jobs_can_write(path: Path):
-    """A job widens the token only to publish the coverage badge or a release."""
+def test_only_the_release_jobs_can_write(path: Path):
+    """A job widens the token only to publish a release."""
     for name, job in load(path)["jobs"].items():
         if "permissions" in job:
-            assert name in {"badge", "release", "ext-release", "ext-sign"}
+            assert name in {"release", "ext-release", "ext-sign"}
             assert job["permissions"] == {"contents": "write"}
 
 
@@ -172,7 +176,7 @@ def test_every_job_waits_for_the_changes_job(path: Path):
         if job["needs"] == "changes":
             assert job["if"] == f"needs.changes.outputs.{output} == 'true'", name
         else:
-            # The badge and release jobs follow qa, and qa follows changes;
+            # The release job follows qa, and qa follows changes;
             # the extension's signing follows its release.
             before = job["needs"]
             while jobs[before]["needs"] != "changes":
@@ -288,6 +292,49 @@ def test_the_checks_run_for_the_files_they_cover(
     assert decide(path, changed, tmp_path) == runs
 
 
+@pytest.mark.parametrize(
+    ("changed", "python", "javascript"),
+    [
+        (["extension/src/clip.ts"], "false", "true"),
+        (["extension/Makefile"], "true", "true"),
+        (["server/src/recipes/models.py"], "true", "false"),
+        (["extension/src/clip.ts", "AGENTS.md"], "true", "true"),
+        (["docs/developer-guide.md"], "true", "false"),
+        ([".github/workflows/ci-javascript.yml"], "true", "true"),
+        (["mk/common.mk"], "true", "true"),
+        (["server/tests/api_examples/save.json"], "true", "true"),
+        (["server/src/recipes/static/css/style.css"], "true", "true"),
+        (["server/src/recipes/static/js/app.js"], "true", "false"),
+    ],
+)
+def test_the_shared_ci_runs_for_the_files_each_part_covers(
+    changed: list[str], python: str, javascript: str, tmp_path: Path
+):
+    """The shared CI workflows ask code-changed.sh whether a pull request concerns a language."""
+    git(tmp_path, "init", "--quiet")
+    git(tmp_path, "commit", "--quiet", "--allow-empty", "-m", "base")
+    for name in changed:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("changed")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "--quiet", "-m", "change")
+
+    assert code_changed(tmp_path, "HEAD^1", "python") == f"code={python}"
+    assert code_changed(tmp_path, "HEAD^1", "javascript") == f"code={javascript}"
+    assert code_changed(tmp_path, "0" * 40, "javascript") == "code=true"
+
+
+def code_changed(repo: Path, base: str, language: str) -> str:
+    """What code-changed.sh prints in `repo`."""
+    return subprocess.run(
+        ["bash", str(SCRIPTS / "code-changed.sh"), base, language],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
 @pytest.mark.parametrize("path", GATED_WORKFLOWS, ids=lambda path: path.name)
 @pytest.mark.parametrize("base", [None, "0" * 40], ids=["no base", "unknown base"])
 def test_everything_runs_when_there_is_nothing_to_compare_with(
@@ -329,20 +376,6 @@ def test_server_dependencies_are_installed_in_the_server_directory(job: str):
 def test_ci_installs_python_dependencies_from_the_lockfile():
     """CI fails when uv.lock is out of date instead of re-resolving it."""
     assert "uv sync --locked --all-groups" in run_lines(load(ROOT / ".github/workflows/server.yml"))
-
-
-def test_ci_builds_the_badge_with_make():
-    """The badge JSON is written by `make coverage-badge` in the QA job."""
-    ci = load(ROOT / ".github/workflows/server.yml")
-
-    assert "make -C server coverage-badge" in run_lines({"jobs": {"qa": ci["jobs"]["qa"]}})
-
-
-def test_badge_job_runs_no_code_of_its_own():
-    """The write-scoped badge job only downloads the badge JSON and publishes it."""
-    badge = load(ROOT / ".github/workflows/server.yml")["jobs"]["badge"]
-
-    assert all("run" not in step for step in badge["steps"])
 
 
 def release_workflow() -> dict[str, Any]:

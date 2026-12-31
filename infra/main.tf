@@ -10,12 +10,11 @@ module "nutrisho" {
   has_wiki     = true
   has_projects = true
 
-  # The checks a pull request waits for, by job name. Rename a job here too, or
-  # a pull request waits for a check that never reports.
+  # The checks a pull request waits for, by job name, besides those of the shared
+  # workflows, which the module adds. The first two are named until their workflows are on main.
   required_checks = [
-    "qa",
-    "ext-qa",
-    "e2e",
+    "JavaScript checks",
+    "Python checks",
     "specs",
   ]
 
