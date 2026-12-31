@@ -30,5 +30,9 @@ synced:
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
   server:
     make/python: {version: 2, path: server/mk/python.mk}
+    tooling/ruff: {version: 1, path: server/ruff.shared.toml}
   extension:
     make/typescript: {version: 2, path: extension/mk/typescript.mk}
+    tooling/browser-extension: {version: 1, path: extension/eslint.extension.js}
+    tooling/eslint: {version: 1, path: extension/eslint.shared.js}
+    tooling/typescript: {version: 1, path: extension/tsconfig.shared.json}
