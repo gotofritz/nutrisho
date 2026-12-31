@@ -26,6 +26,6 @@ synced:
     github/release-extension: {version: 1, path: .github/workflows/release-extension.yml}
     github/release-python: {version: 1, path: .github/workflows/release-python.yml}
   server:
-    make/python: {version: 1, path: server/mk/python.mk}
+    make/python: {version: 2, path: server/mk/python.mk}
   extension:
-    make/typescript: {version: 1, path: extension/mk/typescript.mk}
+    make/typescript: {version: 2, path: extension/mk/typescript.mk}
