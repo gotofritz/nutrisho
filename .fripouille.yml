@@ -23,8 +23,8 @@ synced:
     github/ci-javascript: {version: 1, path: .github/workflows/ci-javascript.yml}
     github/ci-python: {version: 1, path: .github/workflows/ci-python.yml}
     github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
-    github/release-extension: {version: 1, path: .github/workflows/release-extension.yml}
-    github/release-python: {version: 1, path: .github/workflows/release-python.yml}
+    github/release-extension: {version: 2, path: .github/workflows/release-extension.yml}
+    github/release-python: {version: 2, path: .github/workflows/release-python.yml}
   server:
     make/python: {version: 2, path: server/mk/python.mk}
   extension:
