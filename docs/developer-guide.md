@@ -304,14 +304,13 @@ changed, and the other jobs run only when it says so. A job skipped by its own
 condition counts as passed, so any of them can be a required check; a whole
 workflow skipped by a path filter never reports, and a required check from it
 would wait for ever. A run with nothing to compare with (a schedule, a manual
-run, a new branch) runs everything.
+run, a new branch) runs everything. The shared workflows `ci-python.yml` and
+`ci-javascript.yml` ask `.github/scripts/code-changed.sh` in the same way.
 
 The `Server` workflow (`.github/workflows/server.yml`) installs from the lockfile
 (`uv sync --locked` in `server/`), so a `uv.lock` that is out of date with
-`pyproject.toml` fails the build, then runs `make -C server qa`. On `main` it also runs `make -C server coverage-badge`,
-which writes the coverage total as a shields.io endpoint JSON, and a separate
-`badge` job publishes that file to the `badges` branch for the README badge,
-and a `release` job publishes a new version (see [Releases](#releases)).
+`pyproject.toml` fails the build, then runs `make -C server qa`. On `main`
+a `release` job publishes a new version (see [Releases](#releases)).
 An `e2e` job installs Chromium and runs `make -C server e2e` beside `qa`, uploading a
 screenshot of any failed browser test.
 
@@ -325,8 +324,8 @@ becomes the squash-merge subject on `main` and no commit hook sees it.
 Every workflow follows the same rules, and `server/tests/test_workflows.py` checks
 them:
 
-- The token is read-only; only the `badge` and `release` jobs get
-  `contents: write`, and neither runs project code.
+- The token is read-only; only the release jobs get `contents: write`, and
+  they run no project code.
 - Every action is pinned to a commit SHA with a `# vX.Y.Z` comment, which
   Dependabot updates together. The uv version is pinned in the `setup-uv`
   step; pnpm's comes from `packageManager` in `package.json`.
