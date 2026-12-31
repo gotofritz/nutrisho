@@ -122,8 +122,8 @@ tests/
   setup/                   # Vitest setup: fake browser APIs, Testing Library
   support/                 # reads the server's API examples
 wxt.config.ts              # WXT: source directory, Svelte, manifest fields
-vitest.config.ts           # the two test projects
-eslint.config.js           # includes the rule that keeps browser APIs and Svelte out of domain code
+vitest.config.ts           # adds to the shared vitest.extension.js, which has the test projects
+eslint.config.js           # adds to the shared rules: which folders are domain code, without browser APIs or Svelte
 ```
 
 The rules for the code (boundaries, permissions, privacy, tests first) are in
