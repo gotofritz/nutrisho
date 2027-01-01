@@ -9,6 +9,7 @@ repository.
 @.agents/rules/python.md
 @.agents/rules/django.md
 @.agents/rules/typescript.md
+@.agents/rules/browser-extension.md
 
 ## Architecture
 

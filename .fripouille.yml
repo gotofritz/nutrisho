@@ -28,7 +28,12 @@ synced:
     docs/contributing: {version: 1, path: CONTRIBUTING.md}
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
+    agents/browser-extension: {version: 1, path: .agents/rules/browser-extension.md}
   server:
     make/python: {version: 2, path: server/mk/python.mk}
+    tooling/ruff: {version: 1, path: server/ruff.shared.toml}
   extension:
     make/typescript: {version: 2, path: extension/mk/typescript.mk}
+    tooling/browser-extension: {version: 1, path: extension/eslint.extension.js}
+    tooling/eslint: {version: 1, path: extension/eslint.shared.js}
+    tooling/typescript: {version: 1, path: extension/tsconfig.shared.json}
